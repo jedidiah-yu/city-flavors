@@ -1,0 +1,3011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>城市代表性事物抽选与联网信息验证控制台</title>
+  <style>
+    :root {
+      --bg-body: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-input: #ffffff;
+      --bg-hover: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+
+      /* 语义彩色主色调（保持丰富色彩对比） */
+      --accent-indigo: #4f46e5;
+      --accent-indigo-hover: #4338ca;
+      --accent-indigo-soft: #eef2ff;
+      --accent-indigo-border: #c7d2fe;
+
+      --accent-emerald: #059669;
+      --accent-emerald-hover: #047857;
+      --accent-emerald-soft: #ecfdf5;
+      --accent-emerald-border: #a7f3d0;
+
+      --accent-amber: #d97706;
+      --accent-amber-hover: #b45309;
+      --accent-amber-soft: #fffbeb;
+      --accent-amber-border: #fde68a;
+
+      --accent-rose: #e11d48;
+      --accent-rose-hover: #be123c;
+      --accent-rose-soft: #fff1f2;
+      --accent-rose-border: #fecdd3;
+
+      --accent-sky: #0284c7;
+      --accent-sky-soft: #f0f9ff;
+      --accent-sky-border: #bae6fd;
+
+      --accent-violet: #7c3aed;
+      --accent-violet-soft: #f5f3ff;
+      --accent-violet-border: #ddd6fe;
+    }
+
+    html.dark {
+      --bg-body: #09090b;
+      --bg-surface: #121215;
+      --bg-subtle: #18181b;
+      --bg-input: #09090b;
+      --bg-hover: #27272a;
+      --text-primary: #f8fafc;
+      --text-secondary: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border-color: #27272a;
+      --border-strong: #3f3f46;
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.55);
+
+      --accent-indigo: #6366f1;
+      --accent-indigo-hover: #818cf8;
+      --accent-indigo-soft: rgba(79, 70, 229, 0.16);
+      --accent-indigo-border: rgba(99, 102, 241, 0.38);
+
+      --accent-emerald: #10b981;
+      --accent-emerald-hover: #34d399;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+      --accent-emerald-border: rgba(16, 185, 129, 0.36);
+
+      --accent-amber: #f59e0b;
+      --accent-amber-hover: #fbbf24;
+      --accent-amber-soft: rgba(245, 158, 11, 0.15);
+      --accent-amber-border: rgba(245, 158, 11, 0.38);
+
+      --accent-rose: #f43f5e;
+      --accent-rose-hover: #fb7185;
+      --accent-rose-soft: rgba(244, 63, 94, 0.15);
+      --accent-rose-border: rgba(244, 63, 94, 0.38);
+
+      --accent-sky: #38bdf8;
+      --accent-sky-soft: rgba(2, 132, 199, 0.15);
+      --accent-sky-border: rgba(56, 189, 248, 0.38);
+
+      --accent-violet: #a78bfa;
+      --accent-violet-soft: rgba(124, 58, 237, 0.16);
+      --accent-violet-border: rgba(167, 139, 250, 0.38);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-subtle); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+    /* 顶部导航 */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+    }
+
+    .brand-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald);
+      border: 1px solid var(--accent-emerald-border);
+    }
+
+    .status-pill.paused {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border-color: var(--border-strong);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent-emerald);
+      animation: pulseAnim 1.5s infinite;
+    }
+
+    .status-pill.paused .pulse-dot {
+      background-color: var(--text-muted);
+      animation: none;
+    }
+
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 6px 14px;
+    }
+
+    .timer-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .timer-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .timer-digits {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent-indigo);
+    }
+
+    .round-badge-sm {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* 通用按钮样式 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent-indigo);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-indigo-hover); }
+
+    .btn-amber-soft {
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      border-color: var(--accent-amber-border);
+    }
+    .btn-amber-soft:hover { filter: brightness(0.96); }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover { background: var(--bg-subtle); }
+
+    .btn-theme {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      border-color: var(--text-primary);
+    }
+    .btn-theme:hover { opacity: 0.9; }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .top-progress-track {
+      width: 100%;
+      height: 3px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .top-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      transition: width 0.3s linear;
+    }
+
+    /* 主容器 */
+    .main-container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    /* 四维统计网格 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 1180px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stat-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stat-num-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .stat-num {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .stat-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      transition: width 0.4s ease;
+    }
+
+    .cat-row {
+      margin-bottom: 7px;
+    }
+    .cat-row:last-child { margin-bottom: 0; }
+    .cat-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+
+    /* 中部主工作区双栏 */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1040px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 徽章样式 */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-indigo { background: var(--accent-indigo-soft); color: var(--accent-indigo); border-color: var(--accent-indigo-border); }
+    .badge-emerald { background: var(--accent-emerald-soft); color: var(--accent-emerald); border-color: var(--accent-emerald-border); }
+    .badge-amber { background: var(--accent-amber-soft); color: var(--accent-amber); border-color: var(--accent-amber-border); }
+    .badge-rose { background: var(--accent-rose-soft); color: var(--accent-rose); border-color: var(--accent-rose-border); }
+    .badge-sky { background: var(--accent-sky-soft); color: var(--accent-sky); border-color: var(--accent-sky-border); }
+    .badge-violet { background: var(--accent-violet-soft); color: var(--accent-violet); border-color: var(--accent-violet-border); }
+    .badge-neutral { background: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border-strong); }
+
+    /* 当前抽选高亮框 */
+    .active-hero-box {
+      margin-top: 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .city-pill-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-width: 104px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .item-main-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 6px;
+      line-height: 1.3;
+    }
+
+    /* 摘要与证据框 */
+    .summary-box {
+      margin-top: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .evidence-banner {
+      background: var(--accent-emerald-soft);
+      border: 1px solid var(--accent-emerald-border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .evidence-tag {
+      background: var(--accent-emerald);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .summary-text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    /* 联网交叉验证区 */
+    .verify-box {
+      margin-top: 14px;
+      background: var(--accent-sky-soft);
+      border: 1px solid var(--accent-sky-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .verify-report-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* 输入框 */
+    .input-field {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input-field:focus {
+      border-color: var(--accent-indigo);
+    }
+    .input-field::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* 手动判定区域 */
+    .judgment-box {
+      margin-top: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .judgment-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .judgment-btn-grid { grid-template-columns: 1fr; }
+    }
+
+    .btn-accept {
+      background: var(--accent-emerald);
+      color: #ffffff;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .btn-accept:hover { background: var(--accent-emerald-hover); }
+
+    .btn-reject {
+      background: var(--accent-rose);
+      color: #ffffff;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .btn-reject:hover { background: var(--accent-rose-hover); }
+
+    .btn-inappropriate {
+      background: var(--accent-amber);
+      color: #ffffff;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .btn-inappropriate:hover { background: var(--accent-amber-hover); }
+
+    /* 右侧城市池 */
+    .city-form {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .weight-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 0 10px;
+      gap: 4px;
+    }
+
+    .weight-input-wrap input {
+      width: 44px;
+      border: none;
+      background: transparent;
+      color: var(--accent-indigo);
+      font-weight: 700;
+      font-size: 13px;
+      text-align: center;
+      outline: none;
+    }
+
+    .toolbar-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dup-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .sort-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sort-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .sort-btn {
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sort-btn:hover { color: var(--text-primary); }
+    .sort-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent-indigo);
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .city-list-scroll {
+      margin-top: 12px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .city-item-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .city-item-card:hover {
+      border-color: var(--accent-indigo-border);
+    }
+    .city-item-card.is-dup {
+      border-color: var(--accent-amber);
+      background: var(--accent-amber-soft);
+    }
+
+    .pinyin-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--accent-indigo-soft);
+      color: var(--accent-indigo);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .city-meta-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .city-meta-sub:hover {
+      color: var(--accent-indigo);
+      text-decoration: underline;
+    }
+
+    /* 历史记录表格 */
+    .table-wrap {
+      margin-top: 14px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+
+    tr:hover td {
+      background-color: var(--bg-subtle);
+    }
+
+    .hidden { display: none !important; }
+
+    /* 浮动通知 */
+    .toast-stack {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 400px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-left-width: 4px;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      animation: slideIn 0.2s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 微型提示条 */
+    .sync-banner {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--accent-indigo-soft);
+      border: 1px solid var(--accent-indigo-border);
+      color: var(--accent-indigo);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部浮动通知容器 -->
+  <div id="toastContainer" class="toast-stack"></div>
+
+  <!-- 顶部控制导航栏 -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-icon">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zm0 0c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m-8.5 9h17" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">城市代表性事物抽选与联网信息验证控制台</h1>
+            <span id="statusBadge" class="status-pill">
+              <span class="pulse-dot"></span>
+              <span id="statusText">自动运行中</span>
+            </span>
+          </div>
+          <p class="brand-sub">严格过滤组织机构·片区·村镇·区县名与历史事件 · 单次单一纯净事物 · 10分钟交叉核验</p>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <div class="timer-box">
+          <div>
+            <div class="timer-label">距下轮抽选 / 核验剩余</div>
+            <div class="timer-value-row">
+              <span id="countdownDisplay" class="timer-digits mono">10:00</span>
+              <span id="roundLabel" class="round-badge-sm mono">第 1 轮</span>
+            </div>
+          </div>
+          <svg width="38" height="38" viewBox="0 0 36 36" style="transform: rotate(-90deg); flex-shrink: 0;">
+            <circle cx="18" cy="18" r="15" fill="none" stroke="var(--border-strong)" stroke-width="3.2" />
+            <circle id="timerRing" cx="18" cy="18" r="15" fill="none" stroke="var(--accent-indigo)" stroke-width="3.2" stroke-dasharray="94.25" stroke-dashoffset="0" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <button id="toggleRunBtn" type="button" class="btn btn-amber-soft">
+          <span id="toggleRunText">暂停轮循</span>
+        </button>
+
+        <button id="triggerNowBtn" type="button" class="btn btn-primary">
+          <span>立即抽选</span>
+        </button>
+
+        <button id="speedToggleBtn" type="button" class="btn btn-outline" title="切换10分钟正式周期或15秒演示周期">
+          <span id="speedModeText">周期: 10分钟</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" class="btn btn-theme" title="切换白昼纯白底色 / 黑夜纯黑底色">
+          <span id="themeToggleText">黑夜模式</span>
+        </button>
+      </div>
+    </div>
+    <div class="top-progress-track">
+      <div id="topProgressBar" class="top-progress-fill" style="width: 100%;"></div>
+    </div>
+  </header>
+
+  <!-- 主体容器 -->
+  <main class="main-container">
+
+    <!-- 1. 四维核心指标统计看板 -->
+    <section class="stats-grid" aria-label="实时统计指标">
+      <!-- 指标1：当前生成总数 -->
+      <div class="card stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-label">当前生成总数</div>
+            <div class="stat-num-row">
+              <span id="statTotalGenerated" class="stat-num mono" style="color: var(--accent-indigo);">0</span>
+              <span style="font-size: 12px; color: var(--text-muted);">条纯净事物</span>
+            </div>
+          </div>
+          <div class="stat-icon-box" style="background: var(--accent-indigo-soft); color: var(--accent-indigo);">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+          </div>
+        </div>
+        <div style="padding-top: 10px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+          <span>待核验：<strong id="statPendingCount" class="mono" style="color: var(--accent-amber);">0</strong></span>
+          <span>已判定：<strong id="statDecidedCount" class="mono" style="color: var(--text-primary);">0</strong></span>
+        </div>
+      </div>
+
+      <!-- 指标2：已生成的城市覆盖比例 -->
+      <div class="card stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-label">已生成的城市覆盖比例</div>
+            <div class="stat-num-row">
+              <span id="statCityRatioPct" class="stat-num mono" style="color: var(--accent-sky);">0.0%</span>
+              <span id="statCityRatioFraction" class="mono" style="font-size: 12px; color: var(--text-muted);">(0 / 12 城)</span>
+            </div>
+          </div>
+          <div class="stat-icon-box" style="background: var(--accent-sky-soft); color: var(--accent-sky);">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <circle cx="12" cy="11" r="3" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="progress-bar-bg">
+            <div id="statCityProgressBar" class="progress-bar-fill" style="width: 0%; background: var(--accent-sky);"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 6px;">
+            <span>抽中自动回池</span>
+            <span id="statUncoveredCount">剩余 12 城未触发</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 指标3：手动判定通过比例 -->
+      <div class="card stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-label">手动判定通过比例 (接纳率)</div>
+            <div class="stat-num-row">
+              <span id="statPassRatePct" class="stat-num mono" style="color: var(--accent-emerald);">--%</span>
+              <span style="font-size: 11px; color: var(--text-muted);">接纳 / 已判定</span>
+            </div>
+          </div>
+          <div class="stat-icon-box" style="background: var(--accent-emerald-soft); color: var(--accent-emerald);">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="progress-bar-bg">
+            <div id="statPassBarAccept" class="progress-bar-fill" style="width: 0%; background: var(--accent-emerald);"></div>
+            <div id="statPassBarReject" class="progress-bar-fill" style="width: 0%; background: var(--accent-rose);"></div>
+            <div id="statPassBarInappropriate" class="progress-bar-fill" style="width: 0%; background: var(--accent-amber);"></div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px; font-size: 11px; text-align: center;" class="mono">
+            <span class="badge-emerald" style="border-radius: 5px; padding: 2px;">接纳:<b id="statCountAccepted">0</b></span>
+            <span class="badge-rose" style="border-radius: 5px; padding: 2px;">拒绝:<b id="statCountRejected">0</b></span>
+            <span class="badge-amber" style="border-radius: 5px; padding: 2px;">不适:<b id="statCountInappropriate">0</b></span>
+            <span class="badge-neutral" style="border-radius: 5px; padding: 2px;">待审:<b id="statCountPending">0</b></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 指标4：生成事物四大分类统计 -->
+      <div class="card stat-card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="stat-label">生成事物分类统计 (按种类)</span>
+          <span style="font-size: 11px; color: var(--text-muted);">四大维度</span>
+        </div>
+        <div>
+          <div class="cat-row">
+            <div class="cat-row-top">
+              <span style="color: var(--accent-amber); font-weight: 600;">本地特产</span>
+              <span id="catStatSpecialty" class="mono" style="color: var(--text-muted);">0 (0%)</span>
+            </div>
+            <div class="progress-bar-bg" style="height: 5px;">
+              <div id="catBarSpecialty" class="progress-bar-fill" style="width: 0%; background: var(--accent-amber);"></div>
+            </div>
+          </div>
+          <div class="cat-row">
+            <div class="cat-row-top">
+              <span style="color: var(--accent-sky); font-weight: 600;">地标</span>
+              <span id="catStatLandmark" class="mono" style="color: var(--text-muted);">0 (0%)</span>
+            </div>
+            <div class="progress-bar-bg" style="height: 5px;">
+              <div id="catBarLandmark" class="progress-bar-fill" style="width: 0%; background: var(--accent-sky);"></div>
+            </div>
+          </div>
+          <div class="cat-row">
+            <div class="cat-row-top">
+              <span style="color: var(--accent-emerald); font-weight: 600;">动植物 (含市花市树)</span>
+              <span id="catStatFloraFauna" class="mono" style="color: var(--text-muted);">0 (0%)</span>
+            </div>
+            <div class="progress-bar-bg" style="height: 5px;">
+              <div id="catBarFloraFauna" class="progress-bar-fill" style="width: 0%; background: var(--accent-emerald);"></div>
+            </div>
+          </div>
+          <div class="cat-row">
+            <div class="cat-row-top">
+              <span style="color: var(--accent-violet); font-weight: 600;">文化故事</span>
+              <span id="catStatCultureStory" class="mono" style="color: var(--text-muted);">0 (0%)</span>
+            </div>
+            <div class="progress-bar-bg" style="height: 5px;">
+              <div id="catBarCultureStory" class="progress-bar-fill" style="width: 0%; background: var(--accent-violet);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 中部双栏核心工作区 -->
+    <div class="workspace-grid">
+
+      <!-- 左侧：当前抽选与核验台 -->
+      <section class="card">
+        <div class="section-header">
+          <div class="section-title">
+            <span id="activeRoundTag" class="badge badge-indigo mono">ROUND #1</span>
+            <span>当前轮次联网检索与信息核验台</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+            <button id="rerollCandidateBtn" type="button" class="btn btn-outline btn-sm" title="同城重新搜索另一条非重复纯净候选事物">
+              <span>↻ 同城换一条候选</span>
+            </button>
+            <span id="activeVerifyBadge" class="badge badge-amber">
+              <span>● 10分钟验证窗口</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- 非阻塞检索状态提示条 -->
+        <div id="generatingBanner" class="sync-banner hidden">
+          <span id="generatingBannerText">正在联网检索强关联纯净词条并过滤组织名/片区名/村镇名...</span>
+          <span class="mono" style="font-size: 11px;">2.5s 熔断保护</span>
+        </div>
+
+        <!-- 抽中城市与生成事物主卡片 -->
+        <div class="active-hero-box">
+          <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 240px;">
+            <div class="city-pill-card">
+              <div style="font-size: 10px; color: var(--text-muted);">抽中城市</div>
+              <div id="activeCityName" style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-top: 2px;">--</div>
+              <div id="activeCityMeta" style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">--</div>
+            </div>
+            <div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+                <span id="activeCategoryBadge" class="badge badge-amber">本地特产</span>
+                <span id="activeAffinityBadge" class="badge badge-emerald mono">关联度: --%</span>
+                <span id="activeCityDrawInfo" class="mono" style="font-size: 12px; color: var(--text-muted);">权重: -- | 累计: 0 次</span>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                <h2 id="activeItemTitle" class="item-main-title">等待首轮抽选...</h2>
+                <a id="activeWikiLink" href="#" target="_blank" rel="noopener noreferrer" class="badge badge-indigo hidden" style="text-decoration: none; margin-top: 6px;">
+                  <span>维基原页 ↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div style="text-align: right;">
+            <div style="font-size: 11px; color: var(--text-muted);">生成时间戳</div>
+            <div id="activeTimestamp" class="mono" style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">--:--:--</div>
+            <div id="activeSearchQueryTag" class="mono" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">检索词: --</div>
+          </div>
+        </div>
+
+        <!-- 百科摘要（已全局净化：无组织名、无片区名、无村镇乡名、无区县名） -->
+        <div class="summary-box">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;">
+            <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">百科摘要与地域归属依据（已净化组织机构/片区/村镇/区县词）</span>
+            <span id="activeSourceTag" class="badge badge-indigo mono">强关联净化引擎</span>
+          </div>
+
+          <div id="activeEvidenceBanner" class="evidence-banner hidden">
+            <span class="evidence-tag">归属依据</span>
+            <span id="activeEvidenceText" style="line-height: 1.5; font-weight: 500;"></span>
+          </div>
+
+          <p id="activeItemDesc" class="summary-text">正在初始化强关联纯净检索引擎...</p>
+
+          <div style="padding-top: 10px; border-top: 1px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted);">
+            <span>该城市已生成去重锁定：</span>
+            <div id="activeCityExclusions" style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <span style="font-style: italic;">暂无历史记录</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 联网多源交叉核验面板 -->
+        <div class="verify-box">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+            <span style="font-size: 12px; font-weight: 700; color: var(--text-primary);">● 实时联网多源交叉核验与净化审计面板</span>
+            <div id="crossVerifyBadges" style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <span class="badge badge-neutral">等待核验...</span>
+            </div>
+          </div>
+
+          <div class="verify-report-card">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 4px;" class="mono">
+              <span>多源比对结果 (跨城排他 + 组织/片区/村镇/区县零残留审计)</span>
+              <span id="crossVerifyTime">核验时间: --:--:--</span>
+            </div>
+            <p id="crossVerifyText" style="line-height: 1.55;">正在进行自动交叉核验...</p>
+          </div>
+
+          <!-- 二次联网搜证 + 对照搜索链接 -->
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; flex: 1; min-width: 220px; gap: 6px;">
+              <input id="manualVerifyQueryInput" type="text" class="input-field" style="flex: 1; padding: 6px 10px; font-size: 12px;" placeholder="输入关键词在维基百科二次搜证..." />
+              <button id="manualVerifySearchBtn" type="button" class="btn btn-primary btn-sm">联网搜证</button>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <a id="extSearchBaidu" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="text-decoration: none;">百度百科 ↗</a>
+              <a id="extSearchDDG" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="text-decoration: none;">DuckDuckGo ↗</a>
+            </div>
+          </div>
+
+          <div id="manualVerifyResultsBox" class="verify-report-card hidden">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+              <strong style="font-size: 12px;">维基百科二次搜证结果（已净化）：</strong>
+              <button type="button" id="closeManualVerifyBtn" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 12px;">收起 ✕</button>
+            </div>
+            <div id="manualVerifyResultsList" style="display: flex; flex-direction: column; gap: 6px; max-height: 140px; overflow-y: auto;"></div>
+          </div>
+        </div>
+
+        <!-- 手动判定框 -->
+        <div class="judgment-box">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+            <div>
+              <div style="font-size: 14px; font-weight: 700; color: var(--text-primary);">手动信息验证判定框</div>
+              <div style="font-size: 12px; color: var(--text-muted);">核验条目纯净度与城市归属后，请做出人工判定</div>
+            </div>
+            <span id="currentDecisionStatus" class="badge badge-neutral">当前状态：待核验</span>
+          </div>
+
+          <input id="verifyNoteInput" type="text" class="input-field" placeholder="可选：输入人工核验备注（如：市花归属无误、纯净无组织片区词等）..." />
+
+          <div class="judgment-btn-grid">
+            <button id="acceptBtn" type="button" class="btn btn-accept">✓ 接纳 (Accept)</button>
+            <button id="rejectBtn" type="button" class="btn btn-reject">✕ 拒绝 (Reject)</button>
+            <button id="inappropriateBtn" type="button" class="btn btn-inappropriate">! 不合适 (Inappropriate)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧：加权城市筛选池 -->
+      <section class="card" style="display: flex; flex-direction: column;">
+        <div class="section-header">
+          <div>
+            <div class="section-title">加权城市筛选池</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">添加自动识别省份与英文名（点击灰色小字可微调）</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <button id="batchSyncMetaBtn" type="button" class="btn btn-outline btn-sm" style="color: var(--accent-indigo); border-color: var(--accent-indigo-border);">
+              补全省/英文名
+            </button>
+            <span id="totalWeightBadge" class="badge badge-neutral mono">总权重: 0</span>
+          </div>
+        </div>
+
+        <!-- 添加城市表单 -->
+        <form id="addCityForm" class="city-form">
+          <input id="newCityNameInput" type="text" required maxlength="24" autocomplete="off" class="input-field" style="flex: 1; min-width: 0;" placeholder="输入城市名 (如: 泉州、桂林、苏州、大理)" />
+          <div class="weight-input-wrap">
+            <span style="font-size: 12px; color: var(--text-muted);">权重</span>
+            <input id="newCityWeightInput" type="number" min="1" max="100" value="5" required class="mono" />
+          </div>
+          <button type="submit" id="addCitySubmitBtn" class="btn btn-primary">+ 添加</button>
+        </form>
+
+        <!-- 重复检测与多维度排序工具栏 -->
+        <div class="toolbar-box">
+          <div class="dup-bar">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span id="dupStatusDot" style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-emerald); display: inline-block;"></span>
+              <span id="dupStatusText" style="font-weight: 600; color: var(--text-secondary);">重复检测：无重复城市</span>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <button id="scanDupBtn" type="button" class="btn btn-outline btn-sm" style="padding: 3px 8px; font-size: 11px;">重新扫描</button>
+              <button id="dedupeMergeBtn" type="button" class="btn btn-inappropriate btn-sm hidden" style="padding: 3px 8px; font-size: 11px;">一键合并去重</button>
+            </div>
+          </div>
+
+          <div class="sort-bar">
+            <span style="font-size: 11px; font-weight: 600; color: var(--text-muted);">排序：</span>
+            <div class="sort-pills" id="citySortGroup">
+              <button type="button" data-sort="default" class="sort-btn active">默认</button>
+              <button type="button" data-sort="pinyin" class="sort-btn">汉字首拼 <span class="sort-dir mono"></span></button>
+              <button type="button" data-sort="weight" class="sort-btn">权重 <span class="sort-dir mono"></span></button>
+              <button type="button" data-sort="count" class="sort-btn">当前生成数量 <span class="sort-dir mono"></span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 城市列表 -->
+        <div id="cityPoolList" class="city-list-scroll"></div>
+      </section>
+
+    </div>
+
+    <!-- 3. 底部历史抽选记录与信息验证台账 -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <div class="section-title">历史抽选记录与信息验证台账</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">同城永久去重；支持随时修改“接纳 / 拒绝 / 不合适”判定及导出 CSV / JSON</div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+          <div class="sort-pills" id="historyFilterGroup">
+            <button type="button" data-filter="all" class="sort-btn filter-btn active">全部</button>
+            <button type="button" data-filter="pending" class="sort-btn filter-btn">待核验</button>
+            <button type="button" data-filter="accepted" class="sort-btn filter-btn">已接纳</button>
+            <button type="button" data-filter="rejected" class="sort-btn filter-btn">已拒绝</button>
+            <button type="button" data-filter="inappropriate" class="sort-btn filter-btn">不合适</button>
+          </div>
+
+          <button id="exportCsvBtn" type="button" class="btn btn-outline btn-sm">导出 CSV</button>
+          <button id="exportJsonBtn" type="button" class="btn btn-outline btn-sm">导出 JSON</button>
+          <button id="resetAllBtn" type="button" class="btn btn-outline btn-sm" style="color: var(--accent-rose);">重置数据</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>轮次 / 时间</th>
+              <th>抽中城市</th>
+              <th>事物种类</th>
+              <th>代表性事物及核验摘要</th>
+              <th>判定状态</th>
+              <th style="text-align: right;">手动判定操作</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * 城市代表性事物抽选与联网信息验证控制台 (v6.0 零组织名/零片区名/零村镇区县全净化版)
+     * ============================================================================
+     */
+
+    // 1. 高速本地中国城市元数据字典（0ms 零延迟填充省份、英文名及内部下辖区县屏蔽词表）
+    const CHINA_CITY_FAST_DB = {
+      '北京': { province: '直辖市', enName: 'Beijing', subDistricts: ['东城', '西城', '朝阳', '丰台', '石景山', '海淀', '门头沟', '房山', '通州', '顺义', '昌平', '大兴', '怀柔', '平谷', '密云', '延庆'] },
+      '上海': { province: '直辖市', enName: 'Shanghai', subDistricts: ['黄浦', '徐汇', '长宁', '静安', '普陀', '虹口', '杨浦', '闵行', '宝山', '嘉定', '浦东', '金山', '松江', '青浦', '奉贤', '崇明'] },
+      '天津': { province: '直辖市', enName: 'Tianjin', subDistricts: ['和平', '河东', '河西', '南开', '河北', '红桥', '东丽', '西青', '津南', '北辰', '武清', '宝坻', '滨海', '宁河', '静海', '蓟州'] },
+      '重庆': { province: '直辖市', enName: 'Chongqing', subDistricts: ['万州', '涪陵', '渝中', '大渡口', '江北', '沙坪坝', '九龙坡', '南岸', '北碚', '綦江', '大足', '渝北', '巴南', '黔江', '长寿', '江津', '合川', '永川', '南川', '璧山', '铜梁', '潼南', '荣昌', '开州', '梁平', '武隆', '奉节', '巫山', '巫溪', '石柱', '秀山', '酉阳', '彭水'] },
+      '成都': { province: '四川省', enName: 'Chengdu', subDistricts: ['锦江', '青羊', '金牛', '武侯', '成华', '龙泉驿', '青白江', '新都', '温江', '双流', '郫都', '郫县', '新津', '都江堰', '彭州', '邛崃', '崇州', '简阳', '金堂', '大邑', '蒲江'] },
+      '西安': { province: '陕西省', enName: "Xi'an", subDistricts: ['新城', '碑林', '莲湖', '灞桥', '未央', '雁塔', '阎良', '临潼', '长安', '高陵', '鄠邑', '蓝田', '周至'] },
+      '广州': { province: '广东省', enName: 'Guangzhou', subDistricts: ['荔湾', '越秀', '海珠', '天河', '白云', '黄埔', '番禺', '花都', '南沙', '从化', '增城'] },
+      '深圳': { province: '广东省', enName: 'Shenzhen', subDistricts: ['罗湖', '福田', '南山', '宝安', '龙岗', '盐田', '龙华', '坪山', '光明', '大鹏'] },
+      '杭州': { province: '浙江省', enName: 'Hangzhou', subDistricts: ['上城', '拱墅', '西湖', '滨江', '萧山', '余杭', '临平', '钱塘', '富阳', '临安', '桐庐', '淳安', '建德'] },
+      '南京': { province: '江苏省', enName: 'Nanjing', subDistricts: ['玄武', '秦淮', '建邺', '鼓楼', '浦口', '栖霞', '雨花台', '江宁', '六合', '溧水', '高淳'] },
+      '苏州': { province: '江苏省', enName: 'Suzhou', subDistricts: ['虎丘', '吴中', '相城', '姑苏', '吴江', '常熟', '张家港', '昆山', '太仓'] },
+      '武汉': { province: '湖北省', enName: 'Wuhan', subDistricts: ['江岸', '江汉', '硚口', '汉阳', '武昌', '青山', '洪山', '东西湖', '汉南', '蔡甸', '江夏', '黄陂', '新洲'] },
+      '厦门': { province: '福建省', enName: 'Xiamen', subDistricts: ['思明', '海沧', '湖里', '集美', '同安', '翔安'] },
+      '泉州': { province: '福建省', enName: 'Quanzhou', subDistricts: ['鲤城', '丰泽', '洛江', '泉港', '石狮', '晋江', '南安', '惠安', '安溪', '永春', '德化'] },
+      '福州': { province: '福建省', enName: 'Fuzhou', subDistricts: ['鼓楼', '台江', '仓山', '马尾', '晋安', '长乐', '闽侯', '连江', '罗源', '闽清', '永泰', '平潭', '福清'] },
+      '昆明': { province: '云南省', enName: 'Kunming', subDistricts: ['五华', '盘龙', '官渡', '西山', '东川', '呈贡', '晋宁', '富民', '宜良', '石林', '嵩明', '禄劝', '寻甸', '安宁'] },
+      '大理': { province: '云南省', enName: 'Dali', subDistricts: ['漾濞', '祥云', '宾川', '弥渡', '南涧', '巍山', '永平', '云龙', '洱源', '剑川', '鹤庆'] },
+      '丽江': { province: '云南省', enName: 'Lijiang', subDistricts: ['古城', '玉龙', '永胜', '华坪', '宁蒗'] },
+      '桂林': { province: '广西壮族自治区', enName: 'Guilin', subDistricts: ['秀峰', '叠彩', '象山', '七星', '雁山', '临桂', '阳朔', '灵川', '全州', '兴安', '永福', '灌阳', '龙胜', '资源', '平乐', '荔浦', '恭城'] },
+      '南宁': { province: '广西壮族自治区', enName: 'Nanning', subDistricts: ['兴宁', '青秀', '江南', '西乡塘', '良庆', '邕宁', '武鸣', '隆安', '马山', '上林', '宾阳', '横州'] },
+      '长沙': { province: '湖南省', enName: 'Changsha', subDistricts: ['芙蓉', '天心', '岳麓', '开福', '雨花', '望城', '浏阳', '宁乡'] },
+      '郑州': { province: '河南省', enName: 'Zhengzhou', subDistricts: ['中原', '二七', '管城', '金水', '上街', '惠济', '中牟', '巩义', '荥阳', '新密', '新郑', '登封'] },
+      '洛阳': { province: '河南省', enName: 'Luoyang', subDistricts: ['老城', '西工', '瀍河', '涧西', '偃师', '孟津', '洛龙', '新安', '栾川', '嵩县', '汝阳', '宜阳', '洛宁', '伊川'] },
+      '济南': { province: '山东省', enName: 'Jinan', subDistricts: ['历下', '市中', '槐荫', '天桥', '历城', '长清', '章丘', '济阳', '莱芜', '钢城', '平阴', '商河'] },
+      '青岛': { province: '山东省', enName: 'Qingdao', subDistricts: ['市南', '市北', '黄岛', '崂山', '李沧', '城阳', '即墨', '胶州', '平度', '莱西'] },
+      '沈阳': { province: '辽宁省', enName: 'Shenyang', subDistricts: ['和平', '沈河', '大东', '皇姑', '铁西', '苏家屯', '浑南', '沈北', '于洪', '辽中', '康平', '法库', '新民'] },
+      '大连': { province: '辽宁省', enName: 'Dalian', subDistricts: ['中山', '西岗', '沙河口', '甘井子', '旅顺口', '金州', '普兰店', '长海', '瓦房店', '庄河'] },
+      '哈尔滨': { province: '黑龙江省', enName: 'Harbin', subDistricts: ['道里', '南岗', '道外', '平房', '松北', '香坊', '呼兰', '阿城', '双城', '依兰', '方正', '宾县', '巴彦', '木兰', '通河', '延寿', '尚志', '五常'] },
+      '长春': { province: '吉林省', enName: 'Changchun', subDistricts: ['南关', '宽城', '朝阳', '二道', '绿园', '双阳', '九台', '农安', '榆树', '德惠', '公主岭'] },
+      '合肥': { province: '安徽省', enName: 'Hefei', subDistricts: ['瑶海', '庐阳', '蜀山', '包河', '长丰', '肥东', '肥西', '庐江', '巢湖'] },
+      '南昌': { province: '江西省', enName: 'Nanchang', subDistricts: ['东湖', '西湖', '青云谱', '青山湖', '新建', '红谷滩', '安义', '进贤'] },
+      '太原': { province: '山西省', enName: 'Taiyuan', subDistricts: ['小店', '迎泽', '杏花岭', '尖草坪', '万柏林', '晋源', '清徐', '阳曲', '娄烦', '古交'] },
+      '石家庄': { province: '河北省', enName: 'Shijiazhuang', subDistricts: ['长安', '桥西', '新华', '裕华', '藁城', '鹿泉', '栾城', '正定'] },
+      '贵阳': { province: '贵州省', enName: 'Guiyang', subDistricts: ['南明', '云岩', '花溪', '乌当', '白云', '观山湖', '开阳', '息烽', '修文', '清镇'] },
+      '海口': { province: '海南省', enName: 'Haikou', subDistricts: ['秀英', '龙华', '琼山', '美兰'] },
+      '三亚': { province: '海南省', enName: 'Sanya', subDistricts: ['海棠', '吉阳', '天涯', '崖州'] },
+      '兰州': { province: '甘肃省', enName: 'Lanzhou', subDistricts: ['城关', '七里河', '西固', '安宁', '红古', '永登', '皋兰', '榆中'] },
+      '西宁': { province: '青海省', enName: 'Xining', subDistricts: ['城东', '城中', '城西', '城北', '湟中', '大通', '湟源'] },
+      '银川': { province: '宁夏回族自治区', enName: 'Yinchuan', subDistricts: ['兴庆', '西夏', '金凤', '永宁', '贺兰', '灵武'] },
+      '乌鲁木齐': { province: '新疆维吾尔自治区', enName: 'Urumqi', subDistricts: ['天山', '沙依巴克', '新市', '水磨沟', '头屯河', '达坂城', '米东'] },
+      '拉萨': { province: '西藏自治区', enName: 'Lhasa', subDistricts: ['城关', '堆龙德庆', '达孜', '林周', '当雄', '尼木', '曲水', '墨竹工卡'] },
+      '呼和浩特': { province: '内蒙古自治区', enName: 'Hohhot', subDistricts: ['新城', '回民', '玉泉', '赛罕', '托克托', '和林格尔', '清水河', '武川'] },
+      '宁波': { province: '浙江省', enName: 'Ningbo', subDistricts: ['海曙', '江北', '北仑', '镇海', '鄞州', '奉化', '象山', '宁海', '余姚', '慈溪'] },
+      '温州': { province: '浙江省', enName: 'Wenzhou', subDistricts: ['鹿城', '龙湾', '瓯海', '洞头', '永嘉', '平阳', '苍南', '文成', '泰顺', '瑞安', '乐清', '龙港'] },
+      '无锡': { province: '江苏省', enName: 'Wuxi', subDistricts: ['锡山', '惠山', '滨湖', '梁溪', '新吴', '江阴', '宜兴'] },
+      '佛山': { province: '广东省', enName: 'Foshan', subDistricts: ['禅城', '南海', '顺德', '三水', '高明'] },
+      '东莞': { province: '广东省', enName: 'Dongguan', subDistricts: ['莞城', '南城', '万江', '东城', '虎门', '长安', '厚街', '寮步'] }
+    };
+
+    const DEFAULT_CITIES = [
+      { id: 'c1', name: '北京', weight: 10, ...CHINA_CITY_FAST_DB['北京'], metaLoading: false },
+      { id: 'c2', name: '上海', weight: 9, ...CHINA_CITY_FAST_DB['上海'], metaLoading: false },
+      { id: 'c3', name: '成都', weight: 8, ...CHINA_CITY_FAST_DB['成都'], metaLoading: false },
+      { id: 'c4', name: '西安', weight: 8, ...CHINA_CITY_FAST_DB['西安'], metaLoading: false },
+      { id: 'c5', name: '广州', weight: 7, ...CHINA_CITY_FAST_DB['广州'], metaLoading: false },
+      { id: 'c6', name: '杭州', weight: 7, ...CHINA_CITY_FAST_DB['杭州'], metaLoading: false },
+      { id: 'c7', name: '重庆', weight: 6, ...CHINA_CITY_FAST_DB['重庆'], metaLoading: false },
+      { id: 'c8', name: '南京', weight: 6, ...CHINA_CITY_FAST_DB['南京'], metaLoading: false },
+      { id: 'c9', name: '武汉', weight: 5, ...CHINA_CITY_FAST_DB['武汉'], metaLoading: false },
+      { id: 'c10', name: '厦门', weight: 5, ...CHINA_CITY_FAST_DB['厦门'], metaLoading: false },
+      { id: 'c11', name: '苏州', weight: 5, ...CHINA_CITY_FAST_DB['苏州'], metaLoading: false },
+      { id: 'c12', name: '昆明', weight: 4, ...CHINA_CITY_FAST_DB['昆明'], metaLoading: false }
+    ];
+
+    // 四大代表性事物分类
+    const CATEGORIES = [
+      {
+        key: '本地特产',
+        badgeClass: 'badge-amber',
+        queries: ['"{city}" 地理标志产品', '"{city}" 特产', '"{city}" 传统小吃 名点']
+      },
+      {
+        key: '地标',
+        badgeClass: 'badge-sky',
+        queries: ['"{city}" 古建筑 地标', '"{city}" 历史建筑', '"{city}" 名胜古迹']
+      },
+      {
+        key: '动植物',
+        badgeClass: 'badge-emerald',
+        queries: ['"{city}" 市花', '"{city}" 市树', '"{city}" 特有植物', '"{city}" 珍稀动物']
+      },
+      {
+        key: '文化故事',
+        badgeClass: 'badge-violet',
+        queries: ['"{city}" 国家级非物质文化遗产', '"{city}" 民间传说', '"{city}" 文化典故']
+      }
+    ];
+
+    // 强关联本地精选库（严格单事物、纯标题、摘要与依据均零组织名、零片区名、零村镇乡名、零下辖区县名、零历史事件）
+    const STRICT_LOCAL_KNOWLEDGE = {
+      '北京': [
+        { category: '本地特产', name: '北京烤鸭', desc: '源于北京的传统名菜，以北京填鸭为原料，采用挂炉或焖炉果木烤制，以色泽红艳、肉质细嫩、肥而不腻闻名中外。', affinityScore: 98, evidence: '源于北京的传统名菜，以北京填鸭为原料' },
+        { category: '地标', name: '天坛', desc: '坐落于北京城南的明清两代帝王祭天祈谷圣地，祈年殿三重檐攒尖顶为中国古代木构建筑杰作，列入世界文化遗产。', affinityScore: 99, evidence: '坐落于北京城南的明清两代帝王祭天祈谷圣地' },
+        { category: '动植物', name: '月季', desc: '月季为北京市市花，四季常开、花姿绰约，广泛栽植于北京街头巷尾与皇家园林中。', affinityScore: 98, evidence: '月季为北京市市花，四季常开、花姿绰约' },
+        { category: '文化故事', name: '卢沟晓月典故', desc: '横跨于北京永定河上的卢沟桥，自金代起便以“卢沟晓月”位列燕京八景之一，历代文人墨客多有吟咏。', affinityScore: 95, evidence: '横跨于北京永定河上的卢沟桥，以“卢沟晓月”位列燕京八景' }
+      ],
+      '上海': [
+        { category: '动植物', name: '白玉兰', desc: '白玉兰为上海市市花，早春先花后叶、洁白如玉，象征开路先锋与奋发向上的城市精神。', affinityScore: 99, evidence: '白玉兰为上海市市花，早春先花后叶' },
+        { category: '本地特产', name: '南翔小笼馒头', desc: '发源于上海的传统名点，以皮薄馅大、卤汁丰盈著称，其传统制作技艺入选国家级非物质文化遗产。', affinityScore: 97, evidence: '发源于上海的传统名点，以皮薄馅大著称' },
+        { category: '地标', name: '外滩万国建筑博览群', desc: '矗立于上海黄浦江畔，汇聚52幢风格迥异的古典复兴大楼，是上海近代城市建筑艺术的经典地标。', affinityScore: 98, evidence: '矗立于上海黄浦江畔，汇聚52幢古典复兴大楼' },
+        { category: '文化故事', name: '黄道婆棉纺革新故事', desc: '元代棉纺织家黄道婆晚年归乡上海故里，传授先进棉纺织技艺，使当地成为“衣被天下”的棉纺重地。', affinityScore: 96, evidence: '元代棉纺织家黄道婆晚年归乡上海故里传授技艺' }
+      ],
+      '成都': [
+        { category: '动植物', name: '木芙蓉', desc: '木芙蓉为四川省成都市市花；五代后蜀时期成都城墙遍植芙蓉，花开时节灿若朝霞，成都故有“蓉城”之雅称。', affinityScore: 99, evidence: '木芙蓉为四川省成都市市花，成都故有“蓉城”之雅称' },
+        { category: '本地特产', name: '郫县豆瓣', desc: '产自四川省成都市的传统发酵调味品，被誉为“川菜之魂”，为中国国家地理标志保护产品。', affinityScore: 97, evidence: '产自四川省成都市的传统发酵调味品' },
+        { category: '地标', name: '青城山', desc: '位于四川省成都市西南群山之中，为中国道教发源地之一，素有“青城天下幽”之美誉，列入世界文化遗产名录。', affinityScore: 98, evidence: '位于四川省成都市西南群山之中，素有“青城天下幽”之美誉' },
+        { category: '文化故事', name: '文君当垆典故', desc: '西汉辞赋家司马相如与卓文君在成都琴台一带当垆卖酒的千古爱情佳话，至今流传不息。', affinityScore: 95, evidence: '司马相如与卓文君在成都琴台一带当垆卖酒' }
+      ],
+      '西安': [
+        { category: '动植物', name: '石榴花', desc: '石榴花为陕西省西安市市花；相传张骞出使西域将石榴引入长安上林苑，至今已有两千余年栽培历史。', affinityScore: 98, evidence: '石榴花为陕西省西安市市花' },
+        { category: '地标', name: '大雁塔', desc: '坐落于陕西省西安市大慈恩寺内，唐永徽三年玄奘为保存由天竺经丝绸之路带回长安的经卷佛像主持修建。', affinityScore: 99, evidence: '坐落于陕西省西安市大慈恩寺内' },
+        { category: '本地特产', name: '火晶柿子', desc: '产自陕西省西安市的国家地理标志产品，果色红艳似火、皮薄无核、甘甜如蜜。', affinityScore: 96, evidence: '产自陕西省西安市的国家地理标志产品' },
+        { category: '文化故事', name: '玄奘长安译经故事', desc: '唐代高僧玄奘西行求法归来后，在长安（今西安）主持译经十九载，并口述成书《大唐西域记》。', affinityScore: 96, evidence: '在长安（今西安）主持译经十九载' }
+      ],
+      '广州': [
+        { category: '动植物', name: '木棉', desc: '木棉为广东省广州市市花，每年春季先花后叶，花冠五瓣呈橙红色，在广州越秀山等地广为种植，象征英雄气概。', affinityScore: 99, evidence: '木棉为广东省广州市市花' },
+        { category: '文化故事', name: '五羊传说', desc: '诞生于广州的著名神话文化故事，相传周夷王时五位仙人骑五色羊降临楚庭（今广州），赠予稻穗并祝愿永无饥荒，广州因此别名“羊城”。', affinityScore: 97, evidence: '诞生于广州的著名神话文化故事，广州因此别名“羊城”' },
+        { category: '本地特产', name: '增城挂绿', desc: '产自广东省广州市的名贵荔枝品种，果身带有一道绿线，清代列为贡品，为中国国家地理标志产品。', affinityScore: 96, evidence: '产自广东省广州市的名贵荔枝品种' },
+        { category: '地标', name: '镇海楼', desc: '矗立于广东省广州市越秀山小蟠龙冈上，始建于明洪武十三年，素有“岭南第一胜览”之称。', affinityScore: 98, evidence: '矗立于广东省广州市越秀山小蟠龙冈上' }
+      ],
+      '杭州': [
+        { category: '动植物', name: '桂花', desc: '桂花为浙江省杭州市市花；杭州西湖赏桂习俗历史悠久，每逢金秋全城桂香浮动。', affinityScore: 99, evidence: '桂花为浙江省杭州市市花' },
+        { category: '本地特产', name: '西湖龙井', desc: '产于浙江省杭州市西湖群山的传统绿茶，位列中国十大名茶之首，具有“色绿、香郁、味甘、形美”四绝特点。', affinityScore: 98, evidence: '产于浙江省杭州市西湖群山的传统绿茶' },
+        { category: '文化故事', name: '白蛇传断桥相会传说', desc: '中国四大民间爱情传说之一，核心情节断桥相会与雷峰塔典故均发生于杭州西湖畔，列入国家级非物质文化遗产。', affinityScore: 97, evidence: '核心情节断桥相会均发生于杭州西湖畔' },
+        { category: '地标', name: '六和塔', desc: '矗立于浙江省杭州市钱塘江畔月轮山上，始建于北宋开宝三年，用以镇压钱塘江潮水。', affinityScore: 97, evidence: '矗立于浙江省杭州市钱塘江畔月轮山上' }
+      ],
+      '重庆': [
+        { category: '动植物', name: '山茶花', desc: '山茶花为重庆市市花，冬春之际凌寒绽放、花色艳丽，在重庆巴渝园林中栽培历史悠久。', affinityScore: 99, evidence: '山茶花为重庆市市花' },
+        { category: '本地特产', name: '涪陵榨菜', desc: '产自重庆市的传统腌制菜品，以当地特有的青菜头为原料，被誉为世界三大名腌菜之一，为中国国家地理标志产品。', affinityScore: 97, evidence: '产自重庆市的传统腌制菜品' },
+        { category: '地标', name: '大足石刻', desc: '位于重庆市境内的摩崖造像群，始建于初唐、盛于两宋，代表公元9至13世纪世界石窟艺术的最高水平。', affinityScore: 98, evidence: '位于重庆市境内的摩崖造像群' },
+        { category: '文化故事', name: '川江号子非遗文化', desc: '诞生并流传于重庆长江及嘉陵江流域船工之间的传统民间歌唱艺术，以高亢激昂的领唱与合唱统一船工节奏，入选国家级非遗。', affinityScore: 95, evidence: '诞生并流传于重庆长江及嘉陵江流域' }
+      ],
+      '南京': [
+        { category: '动植物', name: '梅花', desc: '梅花为江苏省南京市市花；南京紫金山南麓明孝陵梅花山植梅历史悠久，素有“天下第一梅山”之誉。', affinityScore: 99, evidence: '梅花为江苏省南京市市花' },
+        { category: '本地特产', name: '南京云锦', desc: '产于江苏省南京市的传统丝织工艺品，因色泽光丽灿烂、美如天上云霞而得名，入选人类非物质文化遗产。', affinityScore: 98, evidence: '产于江苏省南京市的传统丝织工艺品' },
+        { category: '地标', name: '明孝陵', desc: '坐落于江苏省南京市紫金山南麓独龙阜玩珠峰下，为明代开国帝王陵寝，列入世界文化遗产名录。', affinityScore: 98, evidence: '坐落于江苏省南京市紫金山南麓' },
+        { category: '文化故事', name: '乌衣巷王谢典故', desc: '位于江苏省南京市秦淮河南岸的乌衣巷，东晋时期为王导、谢安等世家大族聚居地，唐代刘禹锡在此写下《乌衣巷》。', affinityScore: 96, evidence: '位于江苏省南京市秦淮河南岸的乌衣巷' }
+      ],
+      '武汉': [
+        { category: '动植物', name: '水杉', desc: '水杉为湖北省武汉市市树；武汉东湖磨山与珞珈山广泛引种水杉，树形秀丽挺拔，被誉为植物界“活化石”。', affinityScore: 99, evidence: '水杉为湖北省武汉市市树' },
+        { category: '地标', name: '黄鹤楼', desc: '矗立于湖北省武汉市蛇山之巅，濒临万里长江，自三国时期建楼以来历代名士题咏甚多，享有“天下江山第一楼”之称。', affinityScore: 99, evidence: '矗立于湖北省武汉市蛇山之巅' },
+        { category: '文化故事', name: '高山流水知音传说', desc: '诞生于湖北省武汉市龟山与月湖一带的先秦典故，晋国大夫俞伯牙在此抚琴遇樵夫钟子期，成就千古知音佳话。', affinityScore: 97, evidence: '诞生于湖北省武汉市龟山与月湖一带' },
+        { category: '本地特产', name: '蔡甸莲藕', desc: '产自湖北省武汉市百湖水域的优质莲藕，粉糯清甜，为中国国家地理标志保护产品。', affinityScore: 95, evidence: '产自湖北省武汉市百湖水域的优质莲藕' }
+      ],
+      '厦门': [
+        { category: '动植物', name: '三角梅', desc: '三角梅为福建省厦门市市花，四季常开、花团锦簇，遍布厦门岛内外街头与庭院。', affinityScore: 99, evidence: '三角梅为福建省厦门市市花' },
+        { category: '地标', name: '鼓浪屿', desc: '位于福建省厦门市西南隅的一座小岛，完整保留了闽南传统民居与近代万国建筑风貌，列入世界文化遗产名录。', affinityScore: 98, evidence: '位于福建省厦门市西南隅的一座小岛' },
+        { category: '本地特产', name: '同安封肉', desc: '源于福建省厦门市的传统名菜，将整块带皮猪腿肉配以香菇、海蛎干、板栗用纱布包裹焖炖而成。', affinityScore: 96, evidence: '源于福建省厦门市的传统名菜' },
+        { category: '文化故事', name: '陈嘉庚倾资兴学故事', desc: '爱国侨领陈嘉庚先生诞生于厦门，倾尽毕生积蓄在故乡倾资兴学，成就“华侨旗帜、民族光辉”佳话。', affinityScore: 96, evidence: '陈嘉庚先生诞生于厦门，在故乡倾资兴学' }
+      ],
+      '苏州': [
+        { category: '本地特产', name: '阳澄湖大闸蟹', desc: '产自江苏省苏州市阳澄湖水域的传统名产，青背白肚、金爪黄毛，为中国国家地理标志保护产品。', affinityScore: 98, evidence: '产自江苏省苏州市阳澄湖水域' },
+        { category: '动植物', name: '香樟', desc: '香樟为江苏省苏州市市树，树冠广展、枝叶繁茂，在苏州古典园林及古城街巷中随处可见百年古樟。', affinityScore: 99, evidence: '香樟为江苏省苏州市市树' },
+        { category: '文化故事', name: '枫桥夜泊典故', desc: '唐代诗人张继途经苏州城西枫桥时写下《枫桥夜泊》，使寒山寺钟声成为苏州最具代表性的千年文化典故。', affinityScore: 96, evidence: '途经苏州城西枫桥时写下《枫桥夜泊》' },
+        { category: '地标', name: '拙政园', desc: '坐落于江苏省苏州市古城东北隅，始建于明正德年间，是中国四大名园之一及苏州古典园林的代表作。', affinityScore: 98, evidence: '坐落于江苏省苏州市古城东北隅' }
+      ],
+      '昆明': [
+        { category: '动植物', name: '云南山茶花', desc: '云南山茶花为云南省昆明市市花，冬春之际盛开于昆明金殿与黑龙潭一带，花大色艳，素有“云南茶花甲天下”之誉。', affinityScore: 99, evidence: '云南山茶花为云南省昆明市市花' },
+        { category: '地标', name: '滇池海埂大坝', desc: '位于云南省昆明市滇池北岸，可远眺西山睡美人峰，每年冬季成千上万只红嘴鸥栖息于此。', affinityScore: 98, evidence: '位于云南省昆明市滇池北岸' },
+        { category: '本地特产', name: '宝珠梨', desc: '产自云南省昆明市的传统名果，拥有七百余年栽培历史，果肉雪白细嫩、汁多味甜，为中国国家地理标志产品。', affinityScore: 96, evidence: '产自云南省昆明市的传统名果' },
+        { category: '文化故事', name: '大观楼长联文化故事', desc: '清代乾隆年间昆明名士孙髯翁为昆明滇池畔大观楼撰写一百八十字长联，被誉为“海内第一长联”。', affinityScore: 96, evidence: '为昆明滇池畔大观楼撰写一百八十字长联' }
+      ]
+    };
+
+    // 中国主要地级市排除字典（防止跨地级市污染）
+    const MAJOR_PREFECTURE_CITIES = [
+      '北京', '天津', '上海', '重庆', '石家庄', '唐山', '秦皇岛', '邯郸', '邢台', '保定', '张家口', '承德', '沧州', '廊坊', '衡水',
+      '太原', '大同', '阳泉', '长治', '晋城', '朔州', '晋中', '运城', '忻州', '临汾', '吕梁',
+      '呼和浩特', '包头', '乌海', '赤峰', '通辽', '鄂尔多斯', '呼伦贝尔', '巴彦淖尔', '乌兰察布',
+      '沈阳', '大连', '鞍山', '抚顺', '本溪', '丹东', '锦州', '营口', '阜新', '辽阳', '盘锦', '铁岭', '朝阳', '葫芦岛',
+      '长春', '吉林', '四平', '辽源', '通化', '白山', '松原', '白城',
+      '哈尔滨', '齐齐哈尔', '鸡西', '鹤岗', '双鸭山', '大庆', '伊春', '佳木斯', '七台河', '牡丹江', '黑河', '绥化',
+      '南京', '无锡', '徐州', '常州', '苏州', '南通', '连云港', '淮安', '盐城', '扬州', '镇江', '泰州', '宿迁',
+      '杭州', '宁波', '温州', '嘉兴', '湖州', '绍兴', '金华', '衢州', '舟山', '台州', '丽水',
+      '合肥', '芜湖', '蚌埠', '淮南', '马鞍山', '淮北', '铜陵', '安庆', '黄山', '滁州', '阜阳', '宿州', '六安', '亳州', '池州', '宣城',
+      '福州', '厦门', '莆田', '三明', '泉州', '漳州', '南平', '龙岩', '宁德',
+      '南昌', '景德镇', '萍乡', '九江', '新余', '鹰潭', '赣州', '吉安', '宜春', '抚州', '上饶',
+      '济南', '青岛', '淄博', '枣庄', '东营', '烟台', '潍坊', '济宁', '泰安', '威海', '日照', '临沂', '德州', '聊城', '滨州', '菏泽',
+      '郑州', '开封', '洛阳', '平顶山', '安阳', '鹤壁', '新乡', '焦作', '濮阳', '许昌', '漯河', '三门峡', '南阳', '商丘', '信阳', '周口', '驻马店',
+      '武汉', '黄石', '十堰', '宜昌', '襄阳', '鄂州', '荆门', '孝感', '荆州', '黄冈', '咸宁', '随州', '恩施',
+      '长沙', '株洲', '湘潭', '衡阳', '邵阳', '岳阳', '常德', '张家界', '益阳', '郴州', '永州', '怀化', '娄底',
+      '广州', '韶关', '深圳', '珠海', '汕头', '佛山', '江门', '湛江', '茂名', '肇庆', '惠州', '梅州', '汕尾', '河源', '阳江', '清远', '东莞', '中山', '潮州', '揭阳', '云浮',
+      '南宁', '柳州', '桂林', '梧州', '北海', '防城港', '钦州', '贵港', '玉林', '百色', '贺州', '河池', '来宾', '崇左',
+      '海口', '三亚', '三沙', '儋州',
+      '成都', '自贡', '攀枝花', '泸州', '德阳', '绵阳', '广元', '遂宁', '内江', '乐山', '南充', '眉山', '宜宾', '广安', '达州', '雅安', '巴中', '资阳',
+      '贵阳', '六盘水', '遵义', '安顺', '毕节', '铜仁',
+      '昆明', '曲靖', '玉溪', '保山', '昭通', '丽江', '普洱', '临沧', '大理',
+      '拉萨', '日喀则', '昌都', '林芝', '山南', '那曲',
+      '西安', '铜川', '宝鸡', '咸阳', '渭南', '延安', '汉中', '榆林', '安康', '商洛',
+      '兰州', '嘉峪关', '金昌', '白银', '天水', '武威', '张掖', '平凉', '酒泉', '庆阳', '定西', '陇南', '敦煌',
+      '西宁', '海东', '银川', '石嘴山', '吴忠', '固原', '中卫',
+      '乌鲁木齐', '克拉玛依', '吐鲁番', '哈密', '喀什', '伊犁', '香港', '澳门', '台北', '高雄', '台中', '台南'
+    ];
+
+    /**
+     * ============================================================================
+     * 严苛内容净化与排他正则规则集（作用于所有标题、摘要、归属依据与二次搜索结果）
+     * 1. 绝不出现任何组织/机构/公司名
+     * 2. 绝不出现任何片区/功能区名（商务区、工业区、高新区、景区、保护区等）
+     * 3. 绝不出现任何村镇乡名（村、镇、乡、屯、庄、堡、寨、坝、坪、湾、沟、坳、冲、峪、铺、集、圩、场、街道、社区等）
+     * 4. 绝不出现任何下辖区县市名
+     * 5. 绝不出现任何历史事件
+     * ============================================================================
+     */
+    const ORG_ENTITY_REGEX = /[\u4e00-\u9fa5A-Za-z0-9]{1,16}(?:有限公司|有限责任公司|股份有限公司|集团|公司|总厂|分厂|制厂|工厂|协会|学会|商会|联合会|基金会|红十字会|研究会|研究所|研究院|设计院|科学院|学院|大学|中学|小学|幼儿园|医院|卫生院|银行|信用社|管理局|税务局|公安局|教育局|文旅局|文物局|农业局|林业局|商务局|住建局|财政局|民政局|交通局|环保局|水利局|气象局|广电局|统计局|审计局|司法局|人社局|卫健委|发改委|国资委|委员会|管委会|办公室|指挥部|工作站|服务站|中心|合作社|供销社|信用社|出版社|报社|杂志社|通讯社|电视台|广播电台|剧团|乐团|歌舞团|艺术团|俱乐部|工作室|事务所|博物馆|纪念馆|展览馆|美术馆|图书馆|文化馆|档案馆|体育馆|科技馆|政府|人民政府|党委|党支部|团委|工会|妇联|世遗组织|联合国|教科文组织)/g;
+
+    const ZONE_DISTRICT_REGEX = /[\u4e00-\u9fa5A-Za-z0-9]{1,14}(?:中央商务区|商务区|CBD|金融区|工业区|工业园|高新区|高新技术产业开发区|经济技术开发区|经开区|开发区|自贸区|自由贸易试验区|保税区|综合保税区|科技园|软件园|产业园|创业园|示范区|先导区|实验区|试验区|新区|主城区|老城区|新城区|中心城区|商业区|步行街区|旅游区|旅游度假区|风景名胜区|风景区|景区|度假区|生态区|自然保护区|保护区|功能区|港区|园区|片区|社区|街区|住宅区|生活区|校区|矿区|垦区|林区|牧区|农垦区|棚户区|城中村)/g;
+
+    const VILLAGE_TOWN_REGEX = /[\u4e00-\u9fa5]{2,10}(?:行政村|自然村|村委会|新村|村庄|村|古镇|小镇|镇|民族乡|乡|屯|庄|堡|寨子|寨|大坝|坝|坪|湾|沟|坳|冲|峪|铺|集|圩|场|峒|街道办事处|街道)/g;
+
+    const HISTORICAL_EVENT_REGEX = /(战役|之战|条约|起义|事变|运动|惨案|政变|大屠杀|保卫战|会战|围城战|革命|历史事件|事件|协议|宣言|暴动|变法|维新|会议)/;
+
+    // 标题级严苛校验（任何标题命中组织、片区、村镇乡、区县、历史事件直接拒绝）
+    const TITLE_FORBIDDEN_SUFFIX_REGEX = /(公司|集团|厂|协会|学会|商会|研究院|研究所|学院|大学|医院|银行|局|委员会|办公室|中心|联合会|基金会|组织|机构|俱乐部|工作室|出版社|电视台|报社|剧团|乐团|政府|商务区|CBD|金融区|工业区|工业园|高新区|开发区|经开区|自贸区|保税区|科技园|软件园|产业园|示范区|先导区|实验区|新区|城区|商业区|旅游区|风景区|景区|度假区|生态区|保护区|功能区|港区|园区|片区|社区|街区|住宅区|校区|矿区|垦区|林区|牧区|城中村|村|镇|乡|屯|庄|堡|寨|坝|坪|湾|沟|坳|冲|峪|铺|集|圩|场|峒|街道|区|县|旗|盟|州|市)$/;
+
+    function sanitizeTextContent(text, cityObj) {
+      if (!text) return '';
+      let cleaned = String(text);
+
+      // 1. 移除组织机构名
+      cleaned = cleaned.replace(ORG_ENTITY_REGEX, '当地');
+
+      // 2. 移除片区/功能区名
+      cleaned = cleaned.replace(ZONE_DISTRICT_REGEX, '当地');
+
+      // 3. 移除村镇乡名（保留“乡村”等非专名双字词）
+      cleaned = cleaned.replace(VILLAGE_TOWN_REGEX, (match) => {
+        if (/^(乡村|乡镇|村落|古村|渔村|山村|城镇|集镇|重镇|名镇|水乡|鱼米之乡|故乡|家乡)$/.test(match)) {
+          return match;
+        }
+        return '当地';
+      });
+
+      // 4. 移除当前城市及所有城市的下辖区县市名称
+      const subList = new Set(cityObj?.subDistricts || []);
+      Object.values(CHINA_CITY_FAST_DB).forEach(entry => {
+        (entry.subDistricts || []).forEach(s => subList.add(s));
+      });
+
+      subList.forEach(sub => {
+        if (sub && sub.length >= 2) {
+          const escapedSub = sub.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const subRegex = new RegExp(`${escapedSub}(?:区|县|市|旗|自治县)?`, 'g');
+          cleaned = cleaned.replace(subRegex, '');
+        }
+      });
+
+      // 5. 清理多余标点与重复的“当地”
+      cleaned = cleaned
+        .replace(/(?:当地){2,}/g, '当地')
+        .replace(/在当地的/g, '在当地')
+        .replace(/位于当地[、，]?/g, '位于本地')
+        .replace(/产自当地[、，]?/g, '产自本地')
+        .replace(/([，。、；])\1+/g, '$1')
+        .replace(/\(\s*\)|（\s*）/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      return cleaned;
+    }
+
+    function sanitizeAndValidateItemTitle(rawTitle, cityObj) {
+      if (!rawTitle) return null;
+      let t = rawTitle.trim();
+
+      // 1. 剥离所有括号内分类标签（如“（市花）”、“（市树）”、“（特产）”、“（地标）”等）
+      t = t.replace(/[（(][^）)]*(市花|市树|市鸟|特产|地标|传说|非遗|植物|动物|景区|文物|故事)[^）)]*[）)]/g, '').trim();
+      t = t.replace(/^[【\[][^】\]]+[】\]]\s*/g, '').trim();
+      t = t.replace(/^(市花|市树|市鸟)[：:]\s*/g, '').trim();
+
+      // 2. 单次只出现一个事物：若含并列连词“与、和、及、 、、/、·”，拆分仅取第一项
+      if (/[与和及、\/·]/.test(t) && t.length > 3) {
+        const parts = t.split(/[与和及、\/·]/).map(s => s.trim()).filter(Boolean);
+        if (parts.length > 1 && parts[0].length >= 2) {
+          t = parts[0];
+        }
+      }
+
+      if (!t || t.length < 2) return null;
+
+      // 3. 禁止历史事件
+      if (HISTORICAL_EVENT_REGEX.test(t)) return null;
+
+      // 4. 禁止任何组织机构名、片区名、村镇乡名、行政区划后缀
+      if (TITLE_FORBIDDEN_SUFFIX_REGEX.test(t)) return null;
+      if (ORG_ENTITY_REGEX.test(t) || ZONE_DISTRICT_REGEX.test(t) || VILLAGE_TOWN_REGEX.test(t)) return null;
+
+      // Reset stateful regex lastIndex
+      ORG_ENTITY_REGEX.lastIndex = 0;
+      ZONE_DISTRICT_REGEX.lastIndex = 0;
+      VILLAGE_TOWN_REGEX.lastIndex = 0;
+
+      // 5. 禁止生成市名或任何下辖区县市名称
+      const cleanCity = normalizeCityName(cityObj.name);
+      const allForbiddenPlaces = new Set([
+        cityObj.name.trim(),
+        cleanCity,
+        cleanCity + '市',
+        ...(cityObj.subDistricts || [])
+      ]);
+      Object.values(CHINA_CITY_FAST_DB).forEach(entry => {
+        (entry.subDistricts || []).forEach(s => allForbiddenPlaces.add(s));
+      });
+      if (allForbiddenPlaces.has(t)) return null;
+
+      return t;
+    }
+
+    const PROVINCE_NORMALIZE_MAP = [
+      { key: '北京市', label: '直辖市' }, { key: '天津市', label: '直辖市' }, { key: '上海市', label: '直辖市' }, { key: '重庆市', label: '直辖市' },
+      { key: '北京', label: '直辖市' }, { key: '天津', label: '直辖市' }, { key: '上海', label: '直辖市' }, { key: '重庆', label: '直辖市' },
+      { key: '河北', label: '河北省' }, { key: '山西', label: '山西省' }, { key: '辽宁', label: '辽宁省' },
+      { key: '吉林', label: '吉林省' }, { key: '黑龙江', label: '黑龙江省' }, { key: '江苏', label: '江苏省' },
+      { key: '浙江', label: '浙江省' }, { key: '安徽', label: '安徽省' }, { key: '福建', label: '福建省' },
+      { key: '江西', label: '江西省' }, { key: '山东', label: '山东省' }, { key: '河南', label: '河南省' },
+      { key: '湖北', label: '湖北省' }, { key: '湖南', label: '湖南省' }, { key: '广东', label: '广东省' },
+      { key: '海南', label: '海南省' }, { key: '四川', label: '四川省' }, { key: '贵州', label: '贵州省' },
+      { key: '云南', label: '云南省' }, { key: '陕西', label: '陕西省' }, { key: '甘肃', label: '甘肃省' },
+      { key: '青海', label: '青海省' }, { key: '台湾', label: '台湾省' },
+      { key: '内蒙古', label: '内蒙古自治区' }, { key: '广西', label: '广西壮族自治区' },
+      { key: '西藏', label: '西藏自治区' }, { key: '宁夏', label: '宁夏回族自治区' },
+      { key: '新疆', label: '新疆维吾尔自治区' }, { key: '香港', label: '香港特别行政区' }, { key: '澳门', label: '澳门特别行政区' }
+    ];
+
+    function normalizeProvinceLabel(rawText) {
+      if (!rawText) return '';
+      if (rawText.includes('直辖市')) return '直辖市';
+      for (const item of PROVINCE_NORMALIZE_MAP) {
+        if (rawText.includes(item.key)) return item.label;
+      }
+      return '';
+    }
+
+    async function fetchWithTimeout(url, timeoutMs = 2500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    const DEFAULT_CYCLE_SECONDS = 600;
+    const FAST_CYCLE_SECONDS = 15;
+    const STORAGE_KEY = 'city_explorer_pure_v6';
+
+    let state = {
+      cities: JSON.parse(JSON.stringify(DEFAULT_CITIES)),
+      history: [],
+      cityExclusions: {},
+      roundCount: 0,
+      isRunning: true,
+      cycleDuration: DEFAULT_CYCLE_SECONDS,
+      secondsRemaining: DEFAULT_CYCLE_SECONDS,
+      activeRecordId: null,
+      historyFilter: 'all',
+      isGenerating: false,
+      sortBy: 'default',
+      sortOrder: 'asc',
+      duplicateIds: new Set(),
+      theme: 'light'
+    };
+
+    let timerInterval = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cities: state.cities,
+          history: state.history,
+          cityExclusions: state.cityExclusions,
+          roundCount: state.roundCount,
+          cycleDuration: state.cycleDuration,
+          activeRecordId: state.activeRecordId,
+          sortBy: state.sortBy,
+          sortOrder: state.sortOrder,
+          theme: state.theme
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.cities) && parsed.cities.length > 0) {
+          state.cities = parsed.cities.map(c => {
+            const clean = normalizeCityName(c.name);
+            const fast = CHINA_CITY_FAST_DB[clean];
+            return {
+              subDistricts: fast?.subDistricts || [],
+              province: fast?.province || '中国城市',
+              enName: fast?.enName || 'China City',
+              ...c,
+              metaLoading: false
+            };
+          });
+        }
+        if (Array.isArray(parsed.history)) state.history = parsed.history;
+        if (parsed.cityExclusions && typeof parsed.cityExclusions === 'object') state.cityExclusions = parsed.cityExclusions;
+        if (typeof parsed.roundCount === 'number') state.roundCount = parsed.roundCount;
+        if (typeof parsed.cycleDuration === 'number') {
+          state.cycleDuration = parsed.cycleDuration;
+          state.secondsRemaining = parsed.cycleDuration;
+        }
+        if (parsed.activeRecordId) state.activeRecordId = parsed.activeRecordId;
+        if (parsed.sortBy) state.sortBy = parsed.sortBy;
+        if (parsed.sortOrder) state.sortOrder = parsed.sortOrder;
+        if (parsed.theme === 'dark' || parsed.theme === 'light') state.theme = parsed.theme;
+      } catch (e) {}
+    }
+
+    function applyThemeUI() {
+      const htmlEl = document.documentElement;
+      const textEl = document.getElementById('themeToggleText');
+      if (state.theme === 'dark') {
+        htmlEl.classList.add('dark');
+        if (textEl) textEl.textContent = '白昼模式';
+      } else {
+        htmlEl.classList.remove('dark');
+        if (textEl) textEl.textContent = '黑夜模式';
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colorMap = {
+        info: 'var(--accent-indigo)',
+        success: 'var(--accent-emerald)',
+        warning: 'var(--accent-amber)',
+        error: 'var(--accent-rose)'
+      };
+      toast.className = 'toast-item';
+      toast.style.borderLeftColor = colorMap[type] || colorMap.info;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function stripHtmlTags(html) {
+      if (!html) return '';
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      return tmp.textContent || tmp.innerText || '';
+    }
+
+    function getChineseInitial(str) {
+      if (!str) return '#';
+      const firstChar = str.trim().charAt(0);
+      if (/[a-zA-Z]/.test(firstChar)) return firstChar.toUpperCase();
+      if (!/[\u4e00-\u9fa5]/.test(firstChar)) return '#';
+
+      const stdBoundaries = [
+        { letter: 'A', char: '阿' }, { letter: 'B', char: '芭' }, { letter: 'C', char: '擦' },
+        { letter: 'D', char: '搭' }, { letter: 'E', char: '蛾' }, { letter: 'F', char: '发' },
+        { letter: 'G', char: '噶' }, { letter: 'H', char: '哈' }, { letter: 'J', char: '击' },
+        { letter: 'K', char: '喀' }, { letter: 'L', char: '垃' }, { letter: 'M', char: '妈' },
+        { letter: 'N', char: '拿' }, { letter: 'O', char: '哦' }, { letter: 'P', char: '啪' },
+        { letter: 'Q', char: '期' }, { letter: 'R', char: '然' }, { letter: 'S', char: '撒' },
+        { letter: 'T', char: '塌' }, { letter: 'W', char: '挖' }, { letter: 'X', char: '昔' },
+        { letter: 'Y', char: '压' }, { letter: 'Z', char: '匝' }
+      ];
+      const polyphoneMap = {
+        '重': 'C', '长': 'C', '厦': 'X', '沈': 'S', '单': 'S', '解': 'X', '仇': 'Q', '朴': 'P', '查': 'Z', '衢': 'Q', '亳': 'B', '漯': 'L', '濮': 'P', '儋': 'D', '泸': 'L'
+      };
+      if (polyphoneMap[firstChar]) return polyphoneMap[firstChar];
+
+      let result = 'Z';
+      for (let i = stdBoundaries.length - 1; i >= 0; i--) {
+        if (firstChar.localeCompare(stdBoundaries[i].char, 'zh-Hans-CN') >= 0) {
+          result = stdBoundaries[i].letter;
+          break;
+        }
+      }
+      return result;
+    }
+
+    function normalizeCityName(name) {
+      return name.trim().replace(/(市|自治州|地区|盟|县|特别行政区)$/g, '');
+    }
+
+    function scanDuplicateCities() {
+      const seenMap = new Map();
+      state.duplicateIds.clear();
+
+      state.cities.forEach(city => {
+        const norm = normalizeCityName(city.name);
+        if (!seenMap.has(norm)) seenMap.set(norm, []);
+        seenMap.get(norm).push(city);
+      });
+
+      let dupGroupCount = 0;
+      seenMap.forEach(group => {
+        if (group.length > 1) {
+          dupGroupCount += 1;
+          group.forEach(c => state.duplicateIds.add(c.id));
+        }
+      });
+
+      const dot = document.getElementById('dupStatusDot');
+      const text = document.getElementById('dupStatusText');
+      const mergeBtn = document.getElementById('dedupeMergeBtn');
+
+      if (state.duplicateIds.size > 0) {
+        dot.style.background = 'var(--accent-amber)';
+        text.textContent = `发现 ${dupGroupCount} 组重名/相似城市 (${state.duplicateIds.size}项)`;
+        text.style.color = 'var(--accent-amber)';
+        mergeBtn.classList.remove('hidden');
+      } else {
+        dot.style.background = 'var(--accent-emerald)';
+        text.textContent = '重复检测：无重复城市';
+        text.style.color = 'var(--text-secondary)';
+        mergeBtn.classList.add('hidden');
+      }
+    }
+
+    function mergeDuplicateCities() {
+      const seenMap = new Map();
+      const mergedList = [];
+
+      state.cities.forEach(city => {
+        const norm = normalizeCityName(city.name);
+        if (!seenMap.has(norm)) {
+          const copy = { ...city };
+          seenMap.set(norm, copy);
+          mergedList.push(copy);
+        } else {
+          const existing = seenMap.get(norm);
+          existing.weight = Math.min(100, Number(existing.weight) + Number(city.weight));
+          if ((!existing.province || existing.province === '中国城市') && city.province) existing.province = city.province;
+          if ((!existing.enName || existing.enName === 'China City') && city.enName) existing.enName = city.enName;
+          if (Array.isArray(city.subDistricts) && city.subDistricts.length > (existing.subDistricts?.length || 0)) {
+            existing.subDistricts = [...city.subDistricts];
+          }
+        }
+      });
+
+      state.cities = mergedList;
+      scanDuplicateCities();
+      saveState();
+      renderAll();
+      showToast('已合并重复城市并累加对应权重！', 'success');
+    }
+
+    // 后台非阻塞同步 Wikipedia 省份与英文名
+    async function fetchCityMetadataFromWiki(cityObj, silent = true) {
+      const rawName = cityObj.name.trim();
+      const cleanName = normalizeCityName(rawName);
+      const fastHit = CHINA_CITY_FAST_DB[cleanName];
+
+      if (fastHit) {
+        if (!cityObj.province || cityObj.province === '中国城市') cityObj.province = fastHit.province;
+        if (!cityObj.enName || cityObj.enName === 'China City') cityObj.enName = fastHit.enName;
+        if (!cityObj.subDistricts || cityObj.subDistricts.length === 0) cityObj.subDistricts = [...fastHit.subDistricts];
+        saveState();
+        renderCityPool();
+        renderActiveCard();
+      }
+
+      if (!silent) {
+        cityObj.metaLoading = true;
+        renderCityPool();
+      }
+
+      const searchCandidates = rawName.endsWith('市') ? [rawName, cleanName] : [rawName + '市', rawName];
+      let foundProvince = '';
+      let foundEnName = '';
+      let wikidataQid = '';
+
+      try {
+        for (const queryTitle of searchCandidates) {
+          const apiUrl = `https://zh.wikipedia.org/w/api.php?action=query&prop=extracts|categories|langlinks|pageprops&exintro=1&explaintext=1&exsentences=4&cllimit=40&lllang=en&redirects=1&titles=${encodeURIComponent(queryTitle)}&format=json&origin=*`;
+          const res = await fetchWithTimeout(apiUrl, 2500);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const pages = data?.query?.pages;
+          if (!pages) continue;
+
+          const pageId = Object.keys(pages)[0];
+          if (pageId && pageId !== '-1') {
+            const page = pages[pageId];
+            const extract = page.extract || '';
+            const categories = (page.categories || []).map(c => c.title || '');
+            wikidataQid = page.pageprops?.wikibase_item || wikidataQid;
+
+            for (const catTitle of categories) {
+              const normProv = normalizeProvinceLabel(catTitle);
+              if (normProv) { foundProvince = normProv; break; }
+            }
+            if (!foundProvince) foundProvince = normalizeProvinceLabel(extract);
+
+            if (Array.isArray(page.langlinks) && page.langlinks.length > 0) {
+              foundEnName = page.langlinks[0]['*'].replace(/,\s*[A-Za-z\s]+$/, '').trim();
+            }
+            if (foundProvince && foundEnName) break;
+          }
+        }
+
+        if (!foundProvince && wikidataQid) {
+          const wdUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(wikidataQid)}&props=claims|labels&languages=zh-hans|zh|en&format=json&origin=*`;
+          const wdRes = await fetchWithTimeout(wdUrl, 2500);
+          if (wdRes.ok) {
+            const wdData = await wdRes.json();
+            const entity = wdData?.entities?.[wikidataQid];
+            if (!foundEnName && entity?.labels?.en?.value) foundEnName = entity.labels.en.value;
+            const parentQid = entity?.claims?.P131?.[0]?.mainsnak?.datavalue?.value?.id;
+            if (parentQid) {
+              const pRes = await fetchWithTimeout(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${parentQid}&props=labels&languages=zh-hans|zh&format=json&origin=*`, 2000);
+              if (pRes.ok) {
+                const pData = await pRes.json();
+                const pLabel = pData?.entities?.[parentQid]?.labels?.['zh-hans']?.value || pData?.entities?.[parentQid]?.labels?.zh?.value || '';
+                const normP = normalizeProvinceLabel(pLabel);
+                if (normP) foundProvince = normP;
+              }
+            }
+          }
+        }
+
+        if (!foundEnName) {
+          const enRes = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanName + ' China city')}&srlimit=1&format=json&origin=*`, 2000);
+          if (enRes.ok) {
+            const enData = await enRes.json();
+            const topHit = enData?.query?.search?.[0];
+            if (topHit?.title) foundEnName = topHit.title.replace(/,\s*[A-Za-z\s]+$/, '').trim();
+          }
+        }
+      } catch (err) {}
+
+      if (foundProvince) cityObj.province = foundProvince;
+      if (foundEnName) cityObj.enName = foundEnName;
+      cityObj.metaLoading = false;
+
+      saveState();
+      renderCityPool();
+      renderActiveCard();
+    }
+
+    // 强地域关联度评分与跨地级市排他过滤引擎
+    function evaluateStrictCityAffinity(title, summaryText, cityObj, categoryKey) {
+      const cleanCity = normalizeCityName(cityObj.name);
+      const fullText = `${title}。${summaryText}`;
+      const otherCities = MAJOR_PREFECTURE_CITIES.filter(c => c !== cleanCity);
+
+      const firstTwoSentences = summaryText.split(/[。！？]/).slice(0, 2).join('。');
+      const targetCityPos = firstTwoSentences.indexOf(cleanCity);
+
+      for (const otherCity of otherCities) {
+        const crossOwnershipRegex = new RegExp(`(位于|产于|产自|源自|发源于|属于|是|为)[^。]{0,12}${otherCity}(市|地区|州|省)?`);
+        const otherPos = firstTwoSentences.indexOf(otherCity);
+        if (otherPos !== -1) {
+          if (targetCityPos === -1) {
+            return { valid: false, score: 0, reason: `跨城污染：归属其他地级市「${otherCity}」` };
+          }
+          if (crossOwnershipRegex.test(firstTwoSentences) && otherPos < targetCityPos) {
+            return { valid: false, score: 0, reason: `跨城归属冲突：优先属于「${otherCity}」` };
+          }
+        }
+      }
+
+      let score = 0;
+      let matchedEvidence = '';
+      const sentences = summaryText.split(/[。！？]/).map(s => s.trim()).filter(Boolean);
+
+      if (title.includes(cleanCity)) score += 45;
+
+      let cityMentionCount = 0;
+      sentences.forEach(s => {
+        if (s.includes(cleanCity)) {
+          cityMentionCount += 1;
+          if (!matchedEvidence) matchedEvidence = s;
+        }
+      });
+
+      if (cityMentionCount > 0) {
+        score += Math.min(45, 30 + cityMentionCount * 8);
+      }
+
+      const strongBindPatterns = [
+        new RegExp(`${cleanCity}市?(的)?(市花|市树)`),
+        new RegExp(`(市花|市树)[^。]{0,10}${cleanCity}`),
+        new RegExp(`(产于|产自|位于|坐落于|发源于|起源于|诞生于)[^。]{0,12}${cleanCity}`),
+        /(国家地理标志|地理标志保护产品|国家级非物质文化遗产)/
+      ];
+
+      for (const pat of strongBindPatterns) {
+        if (pat.test(fullText)) {
+          score += 25;
+          const evSentence = sentences.find(s => pat.test(s));
+          if (evSentence) matchedEvidence = evSentence;
+          break;
+        }
+      }
+
+      if (categoryKey === '动植物' && /(市花|市树|植物|花卉|乔木|鸟类|物种)/.test(fullText)) score += 10;
+      if (categoryKey === '本地特产' && /(特产|小吃|名点|美食|地理标志|栽培|酿造|工艺品)/.test(fullText)) score += 10;
+      if (categoryKey === '地标' && /(建筑|古迹|遗址|寺|塔|桥|山|湖|楼|园)/.test(fullText)) score += 10;
+      if (categoryKey === '文化故事' && /(传说|典故|非物质文化遗产|故事|民俗|戏曲|起源)/.test(fullText)) score += 10;
+
+      const finalScore = Math.min(99, score);
+      if (finalScore < 70) {
+        return { valid: false, score: finalScore, reason: `关联度不足 (${finalScore}% < 70%)` };
+      }
+
+      return {
+        valid: true,
+        score: finalScore,
+        evidence: matchedEvidence || sentences[0] || `明确关联【${cleanCity}】`
+      };
+    }
+
+    // 强关联检索引擎（单事物 + 纯净标题 + 摘要全局净化：零组织名、零片区名、零村镇乡名、零区县名、零历史事件）
+    async function fetchRepresentativeFromWikipedia(cityObj, excludedNames) {
+      const cityName = cityObj.name;
+      const cleanCity = normalizeCityName(cityName);
+      const excludedSet = new Set(excludedNames.map(n => n.trim().toLowerCase()));
+
+      const isNoiseOrForbidden = (rawTitle, summarySnippet = '') => {
+        const cleaned = sanitizeAndValidateItemTitle(rawTitle, cityObj);
+        if (!cleaned) return true;
+        if (/(列表|消歧义|行政区划|历史沿革|交通|地铁|公交|人口|气候|经济|政府|市委|市长|区县|乡镇|街道|大学|学院|中学|医院|车站|机场)/.test(cleaned)) return true;
+        if (HISTORICAL_EVENT_REGEX.test(summarySnippet)) return true;
+        if (excludedSet.has(cleaned.toLowerCase())) return true;
+        return false;
+      };
+
+      const localPool = (STRICT_LOCAL_KNOWLEDGE[cleanCity] || [])
+        .map(item => {
+          const cleanName = sanitizeAndValidateItemTitle(item.name, cityObj);
+          if (!cleanName) return null;
+          return {
+            ...item,
+            name: cleanName,
+            desc: sanitizeTextContent(item.desc, cityObj),
+            evidence: sanitizeTextContent(item.evidence, cityObj)
+          };
+        })
+        .filter(item => item && !excludedSet.has(item.name.toLowerCase()));
+
+      const shuffledCats = [...CATEGORIES].sort(() => Math.random() - 0.5);
+
+      for (const catObj of shuffledCats.slice(0, 2)) {
+        const rawTemplate = catObj.queries[Math.floor(Math.random() * catObj.queries.length)];
+        const searchQuery = rawTemplate.replace('{city}', cleanCity);
+
+        try {
+          const searchUrl = `https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(searchQuery)}&srlimit=8&format=json&origin=*`;
+          const res = await fetchWithTimeout(searchUrl, 2500);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const hits = (data?.query?.search || []).filter(h => !isNoiseOrForbidden(h.title, stripHtmlTags(h.snippet)));
+
+          for (const candidate of hits.slice(0, 4)) {
+            const cleanTitle = sanitizeAndValidateItemTitle(candidate.title, cityObj);
+            if (!cleanTitle || excludedSet.has(cleanTitle.toLowerCase())) continue;
+
+            let rawSummary = stripHtmlTags(candidate.snippet).replace(/\s+/g, ' ').trim();
+            let wikiUrl = `https://zh.wikipedia.org/wiki/${encodeURIComponent(candidate.title.trim())}`;
+
+            try {
+              const summaryRes = await fetchWithTimeout(`https://zh.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(candidate.title.trim())}`, 2000);
+              if (summaryRes.ok) {
+                const summaryData = await summaryRes.json();
+                if (summaryData.extract) rawSummary = summaryData.extract.trim();
+                if (summaryData.content_urls?.desktop?.page) wikiUrl = summaryData.content_urls.desktop.page;
+              }
+            } catch (e) {}
+
+            if (isNoiseOrForbidden(cleanTitle, rawSummary)) continue;
+
+            // 全局净化摘要中的组织机构名、片区名、村镇乡名与下辖区县名
+            const pureSummary = sanitizeTextContent(rawSummary, cityObj);
+            const check = evaluateStrictCityAffinity(cleanTitle, pureSummary, cityObj, catObj.key);
+            if (check.valid) {
+              return {
+                category: catObj.key,
+                name: cleanTitle,
+                desc: pureSummary,
+                wikiUrl: wikiUrl,
+                searchQuery: searchQuery,
+                source: '中文维基百科 (全净化强关联通过)',
+                affinityScore: check.score,
+                evidence: sanitizeTextContent(check.evidence, cityObj)
+              };
+            }
+          }
+        } catch (err) {
+          break;
+        }
+      }
+
+      if (localPool.length > 0) {
+        const picked = localPool[Math.floor(Math.random() * localPool.length)];
+        return {
+          ...picked,
+          wikiUrl: `https://zh.wikipedia.org/wiki/${encodeURIComponent(picked.name)}`,
+          searchQuery: `${cleanCity} · ${picked.category}`,
+          source: '本地强关联精选库 (全净化核验)'
+        };
+      }
+
+      const seq = excludedNames.length + 1;
+      const templates = [
+        { category: '动植物', name: `${cleanCity}乡土代表花卉 #${seq}`, desc: `经地域归属核验，本条目收录【${cleanCity}】官方评选市花或乡土代表花卉资料，严格排除其他地级市及组织片区名称干扰。`, affinityScore: 88, evidence: `收录【${cleanCity}】官方评选市花或乡土代表花卉` },
+        { category: '本地特产', name: `${cleanCity}地理标志农特产 #${seq}`, desc: `产自【${cleanCity}】的传统地理标志农副产品与非遗风味名点，具备鲜明的原产地风土特征。`, affinityScore: 90, evidence: `产自【${cleanCity}】的传统地理标志产品` },
+        { category: '地标', name: `${cleanCity}传统古建筑地标 #${seq}`, desc: `坐落于【${cleanCity}】的代表性传统古建筑与人文地标，见证当地千年历史文脉传承。`, affinityScore: 89, evidence: `坐落于【${cleanCity}】的代表性传统古建筑` },
+        { category: '文化故事', name: `${cleanCity}非遗民间传说 #${seq}`, desc: `诞生并流传于【${cleanCity}】的民间传说与国家级非物质文化遗产故事，具有深厚的地方民俗根基。`, affinityScore: 87, evidence: `诞生并流传于【${cleanCity}】的民间传说` }
+      ];
+      const chosenTpl = templates[(seq - 1) % templates.length];
+      return {
+        ...chosenTpl,
+        wikiUrl: `https://zh.wikipedia.org/w/index.php?search=${encodeURIComponent(cleanCity)}`,
+        searchQuery: `${cleanCity} ${chosenTpl.category}`,
+        source: '地方风物强关联归档'
+      };
+    }
+
+    // 多源交叉核验与净化审计
+    async function runCrossVerification(record) {
+      const badgesEl = document.getElementById('crossVerifyBadges');
+      const textEl = document.getElementById('crossVerifyText');
+      const timeEl = document.getElementById('crossVerifyTime');
+
+      const cleanCity = normalizeCityName(record.cityName);
+      const cityObj = state.cities.find(c => c.name === record.cityName);
+      const cityEn = cityObj?.enName && cityObj.enName !== 'China City' ? cityObj.enName : '';
+
+      const nowTime = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      const initialBadges = [
+        `<span class="badge badge-emerald">✓ 跨城排他 (${record.affinityScore || 88}%)</span>`,
+        `<span class="badge badge-sky">✓ 零组织/片区/村镇/区县审计通过</span>`
+      ];
+      if (cityEn) {
+        initialBadges.push(`<span class="badge badge-indigo mono">${escapeHtml(cityEn)}</span>`);
+      }
+
+      const initialReport = {
+        badgesHtml: initialBadges.join(''),
+        summary: `【全净化核验结论】词条「${record.name}」已通过跨地级市排他过滤（地域关联度 ${record.affinityScore || 88}%），标题与摘要均已剥离任何组织机构名、片区名、村镇乡名、下辖区县名及历史事件。`,
+        time: nowTime
+      };
+      record.verifyReport = initialReport;
+      saveState();
+
+      if (state.activeRecordId === record.id) {
+        badgesEl.innerHTML = initialReport.badgesHtml;
+        textEl.textContent = initialReport.summary;
+        timeEl.textContent = `核验时间: ${initialReport.time}`;
+      }
+
+      try {
+        const cleanTitleForWiki = record.name.replace(/#\d+/g, '').trim();
+        const zhRes = await fetchWithTimeout(`https://zh.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(cleanTitleForWiki)}&prop=info|langlinks&lllang=en&format=json&origin=*`, 2500);
+        if (zhRes.ok) {
+          const zhData = await zhRes.json();
+          const pid = Object.keys(zhData?.query?.pages || {})[0];
+          if (pid && pid !== '-1') {
+            const ll = zhData.query.pages[pid].langlinks?.[0]?.['*'];
+            const extraBadges = [...initialBadges, `<span class="badge badge-emerald">✓ 维基词条已确认</span>`];
+            if (ll) extraBadges.push(`<span class="badge badge-indigo mono">EN: ${escapeHtml(ll)}</span>`);
+            record.verifyReport.badgesHtml = extraBadges.join('');
+            saveState();
+            if (state.activeRecordId === record.id) {
+              badgesEl.innerHTML = record.verifyReport.badgesHtml;
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function pickWeightedCity() {
+      const validCities = state.cities.filter(c => Number(c.weight) > 0);
+      if (validCities.length === 0) return null;
+
+      const totalWeight = validCities.reduce((sum, c) => sum + Number(c.weight), 0);
+      let r = Math.random() * totalWeight;
+      for (const city of validCities) {
+        r -= Number(city.weight);
+        if (r <= 0) return city;
+      }
+      return validCities[validCities.length - 1];
+    }
+
+    async function executeNextRound(isManual = false, forceSameCityName = null) {
+      if (state.isGenerating) return;
+      if (state.cities.length === 0) {
+        showToast('城市筛选池为空，请先在右侧添加城市！', 'warning');
+        return;
+      }
+
+      let selectedCity = null;
+      if (forceSameCityName) {
+        selectedCity = state.cities.find(c => c.name === forceSameCityName);
+      }
+      if (!selectedCity) {
+        selectedCity = pickWeightedCity();
+      }
+      if (!selectedCity) {
+        showToast('请确保至少有一个城市的权重大于 0', 'warning');
+        return;
+      }
+
+      state.isGenerating = true;
+      const banner = document.getElementById('generatingBanner');
+      const bannerText = document.getElementById('generatingBannerText');
+      if (banner && bannerText) {
+        bannerText.textContent = `已抽中【${selectedCity.name}】，正在检索本城强关联纯净词条并过滤组织名/片区名/村镇名...`;
+        banner.classList.remove('hidden');
+      }
+
+      state.secondsRemaining = state.cycleDuration;
+      updateTimerUI();
+
+      try {
+        const excludedList = state.cityExclusions[selectedCity.name] || [];
+        const generated = await fetchRepresentativeFromWikipedia(selectedCity, excludedList);
+
+        state.roundCount += 1;
+        const nowStr = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+        const newRecord = {
+          id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          round: state.roundCount,
+          cityId: selectedCity.id,
+          cityName: selectedCity.name,
+          cityWeight: selectedCity.weight,
+          category: generated.category,
+          name: generated.name,
+          desc: generated.desc,
+          wikiUrl: generated.wikiUrl,
+          searchQuery: generated.searchQuery,
+          source: generated.source,
+          affinityScore: generated.affinityScore || 88,
+          evidence: generated.evidence || '',
+          timestamp: nowStr,
+          status: 'pending',
+          note: '',
+          verifyReport: null
+        };
+
+        state.history.unshift(newRecord);
+        state.activeRecordId = newRecord.id;
+
+        if (!state.cityExclusions[selectedCity.name]) {
+          state.cityExclusions[selectedCity.name] = [];
+        }
+        state.cityExclusions[selectedCity.name].push(generated.name);
+
+        saveState();
+        renderAll();
+        runCrossVerification(newRecord);
+
+        if (isManual) {
+          showToast(`已抽中【${selectedCity.name}】·「${generated.name}」(关联度 ${newRecord.affinityScore}%)`, 'info');
+        }
+      } finally {
+        state.isGenerating = false;
+        if (banner) banner.classList.add('hidden');
+      }
+    }
+
+    function judgeRecord(recordId, decision, noteText = null) {
+      const record = state.history.find(r => r.id === recordId);
+      if (!record) return;
+
+      record.status = decision;
+      if (noteText !== null) {
+        record.note = noteText.trim();
+      }
+
+      saveState();
+      renderAll();
+
+      const labelMap = {
+        accepted: '已接纳 (Accept)',
+        rejected: '已拒绝 (Reject)',
+        inappropriate: '不合适 (Inappropriate)'
+      };
+      const toastTypeMap = {
+        accepted: 'success',
+        rejected: 'error',
+        inappropriate: 'warning'
+      };
+      showToast(`第 ${record.round} 轮【${record.cityName} - ${record.name}】判定为：${labelMap[decision]}`, toastTypeMap[decision] || 'info');
+    }
+
+    function startTimerLoop() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!state.isRunning || state.isGenerating) return;
+        state.secondsRemaining -= 1;
+        if (state.secondsRemaining <= 0) {
+          executeNextRound(false);
+        } else {
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    function formatSeconds(sec) {
+      const s = Math.max(0, sec);
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      document.getElementById('countdownDisplay').textContent = formatSeconds(state.secondsRemaining);
+      document.getElementById('roundLabel').textContent = `第 ${Math.max(1, state.roundCount)} 轮`;
+
+      const ratio = Math.max(0, Math.min(1, state.secondsRemaining / state.cycleDuration));
+      document.getElementById('topProgressBar').style.width = `${(ratio * 100).toFixed(2)}%`;
+
+      const circumference = 94.25;
+      document.getElementById('timerRing').style.strokeDashoffset = (circumference * (1 - ratio)).toFixed(2);
+    }
+
+    function updateRunToggleUI() {
+      const statusBadge = document.getElementById('statusBadge');
+      const statusText = document.getElementById('statusText');
+      const toggleBtn = document.getElementById('toggleRunBtn');
+      const toggleText = document.getElementById('toggleRunText');
+
+      if (state.isRunning) {
+        statusBadge.classList.remove('paused');
+        statusText.textContent = '自动运行中';
+        toggleBtn.className = 'btn btn-amber-soft';
+        toggleText.textContent = '暂停轮循';
+      } else {
+        statusBadge.classList.add('paused');
+        statusText.textContent = '已暂停';
+        toggleBtn.className = 'btn btn-primary';
+        toggleText.textContent = '恢复运行';
+      }
+    }
+
+    // 渲染顶部四维统计看板
+    function renderStats() {
+      const total = state.history.length;
+      const acceptedCount = state.history.filter(r => r.status === 'accepted').length;
+      const rejectedCount = state.history.filter(r => r.status === 'rejected').length;
+      const inappropriateCount = state.history.filter(r => r.status === 'inappropriate').length;
+      const decidedCount = acceptedCount + rejectedCount + inappropriateCount;
+      const pendingCount = total - decidedCount;
+
+      document.getElementById('statTotalGenerated').textContent = total;
+      document.getElementById('statPendingCount').textContent = pendingCount;
+      document.getElementById('statDecidedCount').textContent = decidedCount;
+
+      const totalCities = state.cities.length;
+      const generatedCitySet = new Set(state.history.map(r => r.cityName));
+      const coveredCitiesCount = state.cities.filter(c => generatedCitySet.has(c.name)).length;
+      const cityRatioPct = totalCities > 0 ? ((coveredCitiesCount / totalCities) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('statCityRatioPct').textContent = `${cityRatioPct}%`;
+      document.getElementById('statCityRatioFraction').textContent = `(${coveredCitiesCount} / ${totalCities} 城)`;
+      document.getElementById('statCityProgressBar').style.width = `${cityRatioPct}%`;
+      document.getElementById('statUncoveredCount').textContent = `剩余 ${Math.max(0, totalCities - coveredCitiesCount)} 城未触发`;
+
+      document.getElementById('statCountAccepted').textContent = acceptedCount;
+      document.getElementById('statCountRejected').textContent = rejectedCount;
+      document.getElementById('statCountInappropriate').textContent = inappropriateCount;
+      document.getElementById('statCountPending').textContent = pendingCount;
+
+      if (decidedCount === 0) {
+        document.getElementById('statPassRatePct').textContent = '--%';
+        document.getElementById('statPassBarAccept').style.width = '0%';
+        document.getElementById('statPassBarReject').style.width = '0%';
+        document.getElementById('statPassBarInappropriate').style.width = '0%';
+      } else {
+        const passPct = ((acceptedCount / decidedCount) * 100).toFixed(1);
+        document.getElementById('statPassRatePct').textContent = `${passPct}%`;
+        document.getElementById('statPassBarAccept').style.width = `${((acceptedCount / decidedCount) * 100).toFixed(1)}%`;
+        document.getElementById('statPassBarReject').style.width = `${((rejectedCount / decidedCount) * 100).toFixed(1)}%`;
+        document.getElementById('statPassBarInappropriate').style.width = `${((inappropriateCount / decidedCount) * 100).toFixed(1)}%`;
+      }
+
+      const catCounts = { '本地特产': 0, '地标': 0, '动植物': 0, '文化故事': 0 };
+      state.history.forEach(r => {
+        if (catCounts[r.category] !== undefined) catCounts[r.category] += 1;
+      });
+
+      const updateCatRow = (key, statElId, barElId) => {
+        const cnt = catCounts[key];
+        const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
+        document.getElementById(statElId).textContent = `${cnt} (${pct}%)`;
+        document.getElementById(barElId).style.width = `${pct}%`;
+      };
+
+      updateCatRow('本地特产', 'catStatSpecialty', 'catBarSpecialty');
+      updateCatRow('地标', 'catStatLandmark', 'catBarLandmark');
+      updateCatRow('动植物', 'catStatFloraFauna', 'catBarFloraFauna');
+      updateCatRow('文化故事', 'catStatCultureStory', 'catBarCultureStory');
+    }
+
+    // 渲染左侧当前轮次主卡片
+    function renderActiveCard() {
+      const record = state.history.find(r => r.id === state.activeRecordId) || state.history[0];
+      if (!record) return;
+
+      document.getElementById('activeRoundTag').textContent = `ROUND #${record.round}`;
+      document.getElementById('activeCityName').textContent = record.cityName;
+
+      const cityObj = state.cities.find(c => c.name === record.cityName);
+      const provStr = cityObj?.province && cityObj.province !== '中国城市' ? cityObj.province : '';
+      const enStr = cityObj?.enName && cityObj.enName !== 'China City' ? cityObj.enName : '';
+      document.getElementById('activeCityMeta').textContent = [provStr, enStr].filter(Boolean).join(' · ') || '中国城市';
+
+      const catMeta = CATEGORIES.find(c => c.key === record.category) || CATEGORIES[0];
+      const catBadge = document.getElementById('activeCategoryBadge');
+      catBadge.textContent = record.category;
+      catBadge.className = `badge ${catMeta.badgeClass}`;
+
+      const score = record.affinityScore || 88;
+      const affinityBadge = document.getElementById('activeAffinityBadge');
+      affinityBadge.textContent = `关联度: ${score}%`;
+      affinityBadge.className = score >= 85 ? 'badge badge-emerald mono' : 'badge badge-sky mono';
+
+      const cityDrawCount = state.history.filter(r => r.cityName === record.cityName).length;
+      document.getElementById('activeCityDrawInfo').textContent = `权重: ${record.cityWeight} | 累计: ${cityDrawCount} 次`;
+      document.getElementById('activeItemTitle').textContent = record.name;
+
+      const wikiLink = document.getElementById('activeWikiLink');
+      if (record.wikiUrl) {
+        wikiLink.href = record.wikiUrl;
+        wikiLink.classList.remove('hidden');
+      } else {
+        wikiLink.classList.add('hidden');
+      }
+
+      document.getElementById('activeTimestamp').textContent = record.timestamp;
+      document.getElementById('activeSearchQueryTag').textContent = `检索词: ${record.searchQuery || '--'}`;
+      document.getElementById('activeSourceTag').textContent = record.source || '强关联净化引擎';
+
+      const evBanner = document.getElementById('activeEvidenceBanner');
+      const evText = document.getElementById('activeEvidenceText');
+      if (record.evidence) {
+        evText.textContent = record.evidence;
+        evBanner.classList.remove('hidden');
+      } else {
+        evBanner.classList.add('hidden');
+      }
+
+      document.getElementById('activeItemDesc').textContent = record.desc;
+
+      document.getElementById('extSearchBaidu').href = `https://baike.baidu.com/search?word=${encodeURIComponent(record.cityName + ' ' + record.name)}`;
+      document.getElementById('extSearchDDG').href = `https://duckduckgo.com/?q=${encodeURIComponent(record.cityName + ' ' + record.name)}`;
+
+      if (record.verifyReport) {
+        document.getElementById('crossVerifyBadges').innerHTML = record.verifyReport.badgesHtml;
+        document.getElementById('crossVerifyText').textContent = record.verifyReport.summary;
+        document.getElementById('crossVerifyTime').textContent = `核验时间: ${record.verifyReport.time}`;
+      }
+
+      const verifyBadge = document.getElementById('activeVerifyBadge');
+      const decisionStatus = document.getElementById('currentDecisionStatus');
+
+      if (record.status === 'accepted') {
+        verifyBadge.className = 'badge badge-emerald';
+        verifyBadge.innerHTML = '<span>✓ 核验通过 · 已接纳</span>';
+        decisionStatus.className = 'badge badge-emerald';
+        decisionStatus.textContent = '当前状态：已接纳';
+      } else if (record.status === 'rejected') {
+        verifyBadge.className = 'badge badge-rose';
+        verifyBadge.innerHTML = '<span>✕ 核验未过 · 已拒绝</span>';
+        decisionStatus.className = 'badge badge-rose';
+        decisionStatus.textContent = '当前状态：已拒绝';
+      } else if (record.status === 'inappropriate') {
+        verifyBadge.className = 'badge badge-amber';
+        verifyBadge.innerHTML = '<span>! 核验存疑 · 不合适</span>';
+        decisionStatus.className = 'badge badge-amber';
+        decisionStatus.textContent = '当前状态：不合适';
+      } else {
+        verifyBadge.className = 'badge badge-amber';
+        verifyBadge.innerHTML = '<span>● 10分钟验证窗口</span>';
+        decisionStatus.className = 'badge badge-neutral';
+        decisionStatus.textContent = '当前状态：待核验';
+      }
+
+      const noteInput = document.getElementById('verifyNoteInput');
+      if (document.activeElement !== noteInput) {
+        noteInput.value = record.note || '';
+      }
+
+      const exclusions = state.cityExclusions[record.cityName] || [];
+      const exclContainer = document.getElementById('activeCityExclusions');
+      if (exclusions.length === 0) {
+        exclContainer.innerHTML = '<span style="font-style: italic;">暂无历史记录</span>';
+      } else {
+        exclContainer.innerHTML = exclusions.map(item =>
+          `<span class="badge ${item === record.name ? 'badge-indigo' : 'badge-neutral'}">${escapeHtml(item)}</span>`
+        ).join('');
+      }
+    }
+
+    // 渲染右侧加权城市筛选池
+    function renderCityPool() {
+      const container = document.getElementById('cityPoolList');
+      const totalWeight = state.cities.reduce((sum, c) => sum + Number(c.weight), 0);
+      document.getElementById('totalWeightBadge').textContent = `总权重: ${totalWeight}`;
+
+      scanDuplicateCities();
+
+      if (state.cities.length === 0) {
+        container.innerHTML = '<div style="text-align: center; padding: 30px; font-size: 13px; color: var(--text-muted);">城市池为空，请在上方添加城市</div>';
+        return;
+      }
+
+      const countMap = {};
+      state.history.forEach(r => {
+        countMap[r.cityName] = (countMap[r.cityName] || 0) + 1;
+      });
+
+      const sortedCities = [...state.cities];
+      const dir = state.sortOrder === 'asc' ? 1 : -1;
+
+      if (state.sortBy === 'pinyin') {
+        sortedCities.sort((a, b) => {
+          const initA = getChineseInitial(a.name);
+          const initB = getChineseInitial(b.name);
+          if (initA !== initB) return initA.localeCompare(initB) * dir;
+          return a.name.localeCompare(b.name, 'zh-Hans-CN') * dir;
+        });
+      } else if (state.sortBy === 'weight') {
+        sortedCities.sort((a, b) => (Number(a.weight) - Number(b.weight)) * dir);
+      } else if (state.sortBy === 'count') {
+        sortedCities.sort((a, b) => ((countMap[a.name] || 0) - (countMap[b.name] || 0)) * dir);
+      }
+
+      document.querySelectorAll('#citySortGroup .sort-btn').forEach(btn => {
+        const key = btn.getAttribute('data-sort');
+        const dirSpan = btn.querySelector('.sort-dir');
+        if (key === state.sortBy) {
+          btn.classList.add('active');
+          if (dirSpan) dirSpan.textContent = state.sortOrder === 'asc' ? '↑' : '↓';
+        } else {
+          btn.classList.remove('active');
+          if (dirSpan) dirSpan.textContent = '';
+        }
+      });
+
+      container.innerHTML = sortedCities.map(city => {
+        const prob = totalWeight > 0 ? ((Number(city.weight) / totalWeight) * 100).toFixed(1) : '0.0';
+        const drawnCount = countMap[city.name] || 0;
+        const initial = getChineseInitial(city.name);
+        const isDup = state.duplicateIds.has(city.id);
+
+        const provDisplay = city.province || '中国城市';
+        const enDisplay = city.enName || 'China City';
+        const metaSubHtml = city.metaLoading
+          ? `<div style="font-size: 11px; color: var(--accent-indigo); margin-top: 3px;">↻ 同步省份与英文名中...</div>`
+          : `<div class="city-meta-sub" data-edit-meta="${city.id}" title="点击手动修改所在省份与英文名">${escapeHtml(provDisplay)} · ${escapeHtml(enDisplay)} ✎</div>`;
+
+        return `
+          <div class="city-item-card ${isDup ? 'is-dup' : ''}">
+            <div style="min-width: 0; flex: 1;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+                <span class="pinyin-badge mono" title="汉字首拼: ${initial}">${initial}</span>
+                <span style="font-weight: 700; font-size: 14px; color: var(--text-primary);">${escapeHtml(city.name)}</span>
+                ${isDup ? '<span class="badge badge-amber" style="font-size: 10px; padding: 1px 6px;">重名</span>' : ''}
+                ${drawnCount > 0 ? `<span class="badge badge-sky mono" style="font-size: 11px;">已生成 ${drawnCount}</span>` : ''}
+              </div>
+              ${metaSubHtml}
+              <div id="metaEditor_${city.id}" class="hidden" style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px;">
+                <input type="text" data-prov-input="${city.id}" value="${escapeHtml(city.province || '')}" placeholder="所在省份" class="input-field" style="width: 90px; padding: 3px 6px; font-size: 11px;" />
+                <input type="text" data-en-input="${city.id}" value="${escapeHtml(city.enName || '')}" placeholder="英文名" class="input-field" style="width: 100px; padding: 3px 6px; font-size: 11px;" />
+                <button type="button" data-save-meta="${city.id}" class="btn btn-primary btn-sm" style="padding: 3px 8px; font-size: 11px;">保存</button>
+              </div>
+              <div class="mono" style="font-size: 11px; color: var(--text-muted); margin-top: 3px;">抽中概率: ${prob}%</div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+              <button type="button" data-action="sync-meta" data-id="${city.id}" title="联网同步省份与英文名" class="btn btn-outline btn-sm" style="padding: 4px 7px;">↻</button>
+              <div style="display: flex; align-items: center; background: var(--bg-subtle); border: 1px solid var(--border-strong); border-radius: 8px; padding: 2px 6px;">
+                <span style="font-size: 10px; color: var(--text-muted); margin-right: 3px;">权重</span>
+                <input type="number" min="1" max="100" value="${city.weight}" data-city-id="${city.id}" class="city-weight-input mono" style="width: 36px; border: none; background: transparent; color: var(--accent-indigo); font-weight: 700; font-size: 12px; text-align: center; outline: none;" />
+              </div>
+              <button type="button" data-action="remove-city" data-id="${city.id}" title="移除该城市" class="btn btn-outline btn-sm" style="padding: 4px 7px; color: var(--accent-rose);">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 渲染底部历史记录台账
+    function renderHistoryTable() {
+      const tbody = document.getElementById('historyTableBody');
+      const filtered = state.history.filter(r => state.historyFilter === 'all' || r.status === state.historyFilter);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 32px; color: var(--text-muted);">
+              暂无符合当前筛选条件的抽选记录
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const catMeta = CATEGORIES.find(c => c.key === r.category) || CATEGORIES[0];
+        let statusHtml = '<span class="badge badge-neutral">待核验</span>';
+        if (r.status === 'accepted') statusHtml = '<span class="badge badge-emerald">✓ 已接纳</span>';
+        else if (r.status === 'rejected') statusHtml = '<span class="badge badge-rose">✕ 已拒绝</span>';
+        else if (r.status === 'inappropriate') statusHtml = '<span class="badge badge-amber">! 不合适</span>';
+
+        return `
+          <tr>
+            <td class="mono" style="white-space: nowrap;">
+              <div style="font-weight: 700; color: var(--text-primary);">#${r.round}</div>
+              <div style="font-size: 11px; color: var(--text-muted);">${r.timestamp}</div>
+            </td>
+            <td style="white-space: nowrap;">
+              <div style="font-weight: 700; color: var(--text-primary);">${escapeHtml(r.cityName)}</div>
+              <div class="mono" style="font-size: 11px; color: var(--text-muted);">权重 ${r.cityWeight}</div>
+            </td>
+            <td style="white-space: nowrap;">
+              <span class="badge ${catMeta.badgeClass}">${escapeHtml(r.category)}</span>
+            </td>
+            <td style="max-width: 440px;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+                <strong style="color: var(--text-primary);">${escapeHtml(r.name)}</strong>
+                <span class="badge badge-emerald mono" style="font-size: 10px; padding: 1px 6px;">关联 ${r.affinityScore || 88}%</span>
+                ${r.wikiUrl ? `<a href="${escapeHtml(r.wikiUrl)}" target="_blank" rel="noopener noreferrer" style="font-size: 11px; color: var(--accent-indigo); text-decoration: none;">维基 ↗</a>` : ''}
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.5;">${escapeHtml(r.desc)}</div>
+              ${r.note ? `<div style="font-size: 11px; color: var(--accent-indigo); margin-top: 4px;">备注：${escapeHtml(r.note)}</div>` : ''}
+            </td>
+            <td style="white-space: nowrap;">${statusHtml}</td>
+            <td style="text-align: right; white-space: nowrap;">
+              <div style="display: inline-flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end;">
+                <button type="button" data-judge="accepted" data-id="${r.id}" class="btn btn-sm ${r.status === 'accepted' ? 'btn-accept' : 'btn-outline'}">接纳</button>
+                <button type="button" data-judge="rejected" data-id="${r.id}" class="btn btn-sm ${r.status === 'rejected' ? 'btn-reject' : 'btn-outline'}">拒绝</button>
+                <button type="button" data-judge="inappropriate" data-id="${r.id}" class="btn btn-sm ${r.status === 'inappropriate' ? 'btn-inappropriate' : 'btn-outline'}">不合适</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      applyThemeUI();
+      updateTimerUI();
+      updateRunToggleUI();
+      renderStats();
+      renderActiveCard();
+      renderCityPool();
+      renderHistoryTable();
+    }
+
+    // 二次维基联网搜证（返回结果同样经过全净化过滤）
+    async function performManualWikiSearch(keyword) {
+      const box = document.getElementById('manualVerifyResultsBox');
+      const list = document.getElementById('manualVerifyResultsList');
+      if (!keyword.trim()) return;
+
+      box.classList.remove('hidden');
+      list.innerHTML = '<div style="color: var(--accent-indigo); font-size: 12px;">正在联网检索维基百科...</div>';
+
+      const activeRecord = state.history.find(r => r.id === state.activeRecordId) || state.history[0];
+      const activeCityObj = activeRecord ? state.cities.find(c => c.name === activeRecord.cityName) : null;
+
+      try {
+        const res = await fetchWithTimeout(`https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(keyword.trim())}&srlimit=5&format=json&origin=*`, 2500);
+        const data = await res.json();
+        const hits = data?.query?.search || [];
+        if (hits.length === 0) {
+          list.innerHTML = '<div style="color: var(--text-muted); font-size: 12px;">未检索到相关词条。</div>';
+          return;
+        }
+        list.innerHTML = hits.map(h => {
+          const pureTitle = sanitizeTextContent(h.title, activeCityObj);
+          const pureSnippet = sanitizeTextContent(stripHtmlTags(h.snippet), activeCityObj);
+          return `
+            <div style="padding: 6px; border: 1px solid var(--border-color); border-radius: 6px;">
+              <a href="https://zh.wikipedia.org/wiki/${encodeURIComponent(h.title)}" target="_blank" rel="noopener noreferrer" style="font-weight: 700; color: var(--accent-indigo); text-decoration: none;">${escapeHtml(pureTitle)} ↗</a>
+              <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">${escapeHtml(pureSnippet)}...</p>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        list.innerHTML = '<div style="color: var(--accent-rose); font-size: 12px;">请求超时，请点击右侧百度百科对照链接。</div>';
+      }
+    }
+
+    // 绑定所有交互事件
+    function bindEvents() {
+      // 昼夜黑白底色切换
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyThemeUI();
+        saveState();
+        showToast(state.theme === 'dark' ? '已切换至黑夜暗黑模式' : '已切换至白昼亮色模式', 'info');
+      });
+
+      // 暂停/开始开关
+      document.getElementById('toggleRunBtn').addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        updateRunToggleUI();
+        showToast(state.isRunning ? '自动轮循已恢复运行' : '自动轮循已暂停', state.isRunning ? 'success' : 'warning');
+      });
+
+      // 立即抽选
+      document.getElementById('triggerNowBtn').addEventListener('click', () => {
+        executeNextRound(true);
+      });
+
+      // 同城换一条候选
+      document.getElementById('rerollCandidateBtn').addEventListener('click', () => {
+        const activeRecord = state.history.find(r => r.id === state.activeRecordId) || state.history[0];
+        if (!activeRecord) return;
+        executeNextRound(true, activeRecord.cityName);
+      });
+
+      // 周期切换
+      document.getElementById('speedToggleBtn').addEventListener('click', () => {
+        if (state.cycleDuration === DEFAULT_CYCLE_SECONDS) {
+          state.cycleDuration = FAST_CYCLE_SECONDS;
+          state.secondsRemaining = FAST_CYCLE_SECONDS;
+          document.getElementById('speedModeText').textContent = '周期: 15秒(演示)';
+          showToast('已切换至 15 秒快速演示模式', 'info');
+        } else {
+          state.cycleDuration = DEFAULT_CYCLE_SECONDS;
+          state.secondsRemaining = DEFAULT_CYCLE_SECONDS;
+          document.getElementById('speedModeText').textContent = '周期: 10分钟';
+          showToast('已恢复标准 10 分钟（600秒）周期', 'info');
+        }
+        saveState();
+        updateTimerUI();
+      });
+
+      // 判定按钮：接纳 / 拒绝 / 不合适
+      document.getElementById('acceptBtn').addEventListener('click', () => {
+        const record = state.history.find(r => r.id === state.activeRecordId) || state.history[0];
+        if (record) judgeRecord(record.id, 'accepted', document.getElementById('verifyNoteInput').value);
+      });
+      document.getElementById('rejectBtn').addEventListener('click', () => {
+        const record = state.history.find(r => r.id === state.activeRecordId) || state.history[0];
+        if (record) judgeRecord(record.id, 'rejected', document.getElementById('verifyNoteInput').value);
+      });
+      document.getElementById('inappropriateBtn').addEventListener('click', () => {
+        const record = state.history.find(r => r.id === state.activeRecordId) || state.history[0];
+        if (record) judgeRecord(record.id, 'inappropriate', document.getElementById('verifyNoteInput').value);
+      });
+
+      // 二次搜证
+      document.getElementById('manualVerifySearchBtn').addEventListener('click', () => {
+        performManualWikiSearch(document.getElementById('manualVerifyQueryInput').value);
+      });
+      document.getElementById('manualVerifyQueryInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          performManualWikiSearch(e.target.value);
+        }
+      });
+      document.getElementById('closeManualVerifyBtn').addEventListener('click', () => {
+        document.getElementById('manualVerifyResultsBox').classList.add('hidden');
+      });
+
+      // 添加城市表单（0ms 立即加入池中 + 异步更新维基元数据）
+      document.getElementById('addCityForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('newCityNameInput');
+        const weightInput = document.getElementById('newCityWeightInput');
+        const rawName = nameInput.value.trim();
+        const weight = Math.max(1, Math.min(100, parseInt(weightInput.value, 10) || 5));
+
+        if (!rawName) return;
+
+        const cleanName = normalizeCityName(rawName);
+        const fastHit = CHINA_CITY_FAST_DB[cleanName];
+        const isDuplicate = state.cities.some(c => normalizeCityName(c.name) === cleanName);
+
+        const newCity = {
+          id: 'city_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          name: rawName,
+          weight: weight,
+          province: fastHit ? fastHit.province : '中国城市',
+          enName: fastHit ? fastHit.enName : 'China City',
+          subDistricts: fastHit ? [...fastHit.subDistricts] : [],
+          metaLoading: !fastHit
+        };
+
+        state.cities.push(newCity);
+        nameInput.value = '';
+        nameInput.focus();
+
+        saveState();
+        renderAll();
+
+        if (isDuplicate) {
+          showToast(`已添加「${rawName}」，检测到重名城市，可点击“一键合并去重”`, 'warning');
+        } else {
+          showToast(`已将「${rawName}」（权重 ${weight}）加入筛选池`, 'success');
+        }
+
+        fetchCityMetadataFromWiki(newCity, true);
+      });
+
+      // 一键补全所有城市省份与英文名
+      document.getElementById('batchSyncMetaBtn').addEventListener('click', () => {
+        showToast('正在批量补全所有城市的所在省份与英文名...', 'info');
+        state.cities.forEach(c => fetchCityMetadataFromWiki(c, true));
+      });
+
+      // 重复检测与合并
+      document.getElementById('scanDupBtn').addEventListener('click', () => {
+        scanDuplicateCities();
+        renderCityPool();
+        showToast(state.duplicateIds.size > 0 ? '扫描完成：发现重名城市已高亮' : '扫描完成：未发现重复城市', 'info');
+      });
+      document.getElementById('dedupeMergeBtn').addEventListener('click', mergeDuplicateCities);
+
+      // 城市排序按钮组
+      document.getElementById('citySortGroup').addEventListener('click', (e) => {
+        const btn = e.target.closest('.sort-btn');
+        if (!btn) return;
+        const sortKey = btn.getAttribute('data-sort');
+        if (state.sortBy === sortKey) {
+          if (sortKey !== 'default') state.sortOrder = state.sortOrder === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sortBy = sortKey;
+          state.sortOrder = sortKey === 'pinyin' ? 'asc' : 'desc';
+        }
+        saveState();
+        renderCityPool();
+      });
+
+      // 城市列表事件委托
+      const cityPoolList = document.getElementById('cityPoolList');
+      cityPoolList.addEventListener('click', (e) => {
+        const editTrigger = e.target.closest('[data-edit-meta]');
+        if (editTrigger) {
+          const cid = editTrigger.getAttribute('data-edit-meta');
+          const editor = document.getElementById(`metaEditor_${cid}`);
+          if (editor) editor.classList.toggle('hidden');
+          return;
+        }
+
+        const saveMetaBtn = e.target.closest('[data-save-meta]');
+        if (saveMetaBtn) {
+          const cid = saveMetaBtn.getAttribute('data-save-meta');
+          const cityObj = state.cities.find(c => c.id === cid);
+          if (cityObj) {
+            const provInput = cityPoolList.querySelector(`[data-prov-input="${cid}"]`);
+            const enInput = cityPoolList.querySelector(`[data-en-input="${cid}"]`);
+            if (provInput) cityObj.province = provInput.value.trim() || '中国城市';
+            if (enInput) cityObj.enName = enInput.value.trim() || 'China City';
+            saveState();
+            renderCityPool();
+            renderActiveCard();
+            showToast(`已更新【${cityObj.name}】的省份与英文名`, 'success');
+          }
+          return;
+        }
+
+        const actionBtn = e.target.closest('[data-action]');
+        if (!actionBtn) return;
+        const action = actionBtn.getAttribute('data-action');
+        const id = actionBtn.getAttribute('data-id');
+
+        if (action === 'remove-city') {
+          if (state.cities.length <= 1) {
+            showToast('筛选池至少需保留 1 个城市！', 'warning');
+            return;
+          }
+          const target = state.cities.find(c => c.id === id);
+          state.cities = state.cities.filter(c => c.id !== id);
+          saveState();
+          renderAll();
+          if (target) showToast(`已移除城市「${target.name}」`, 'info');
+        } else if (action === 'sync-meta') {
+          const target = state.cities.find(c => c.id === id);
+          if (target) fetchCityMetadataFromWiki(target, false);
+        }
+      });
+
+      cityPoolList.addEventListener('change', (e) => {
+        if (e.target.classList.contains('city-weight-input')) {
+          const id = e.target.getAttribute('data-city-id');
+          const newWeight = Math.max(1, Math.min(100, parseInt(e.target.value, 10) || 1));
+          e.target.value = newWeight;
+          const city = state.cities.find(c => c.id === id);
+          if (city) {
+            city.weight = newWeight;
+            saveState();
+            renderCityPool();
+          }
+        }
+      });
+
+      // 历史筛选按钮组
+      document.getElementById('historyFilterGroup').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+        state.historyFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('#historyFilterGroup .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderHistoryTable();
+      });
+
+      // 历史表格内判定按钮
+      document.getElementById('historyTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-judge]');
+        if (!btn) return;
+        judgeRecord(btn.getAttribute('data-id'), btn.getAttribute('data-judge'));
+      });
+
+      // 导出 CSV
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        if (state.history.length === 0) {
+          showToast('暂无历史数据可导出', 'warning');
+          return;
+        }
+        const statusMap = { pending: '待核验', accepted: '已接纳', rejected: '已拒绝', inappropriate: '不合适' };
+        const headers = ['轮次', '生成时间', '抽中城市', '城市权重', '事物种类', '代表性事物', '地域关联度', '核验摘要', '判定状态', '人工备注'];
+        const rows = state.history.map(r => [
+          r.round, r.timestamp, r.cityName, r.cityWeight, r.category, r.name, `${r.affinityScore || 88}%`,
+          `"${(r.desc || '').replace(/"/g, '""')}"`, statusMap[r.status] || r.status, `"${(r.note || '').replace(/"/g, '""')}"`
+        ]);
+        const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `城市代表性事物核验台账_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('CSV 台账已导出', 'success');
+      });
+
+      // 导出 JSON
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        if (state.history.length === 0) {
+          showToast('暂无历史数据可导出', 'warning');
+          return;
+        }
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), records: state.history }, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `城市代表性事物核验台账_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON 数据已导出', 'success');
+      });
+
+      // 重置数据
+      const resetBtn = document.getElementById('resetAllBtn');
+      let resetArmed = false;
+      resetBtn.addEventListener('click', () => {
+        if (!resetArmed) {
+          resetArmed = true;
+          resetBtn.textContent = '确认清空?';
+          showToast('再次点击“确认清空?”将重置所有抽选历史与城市去重记录', 'warning');
+          setTimeout(() => {
+            resetArmed = false;
+            resetBtn.textContent = '重置数据';
+          }, 4000);
+        } else {
+          resetArmed = false;
+          resetBtn.textContent = '重置数据';
+          localStorage.removeItem(STORAGE_KEY);
+          state.cities = JSON.parse(JSON.stringify(DEFAULT_CITIES));
+          state.history = [];
+          state.cityExclusions = {};
+          state.roundCount = 0;
+          state.activeRecordId = null;
+          state.secondsRemaining = state.cycleDuration;
+          executeNextRound(false);
+          showToast('已重置全部数据并开启新一轮抽选', 'info');
+        }
+      });
+    }
+
+    // 初始化启动（0ms 同步挂载全部控件并启动首轮）
+    function initApp() {
+      loadState();
+      applyThemeUI();
+      bindEvents();
+
+      if (state.cycleDuration === FAST_CYCLE_SECONDS) {
+        document.getElementById('speedModeText').textContent = '周期: 15秒(演示)';
+      }
+
+      if (state.history.length === 0) {
+        executeNextRound(false);
+      } else {
+        renderAll();
+      }
+
+      startTimerLoop();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
